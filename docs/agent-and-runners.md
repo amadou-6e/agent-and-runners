@@ -2,15 +2,16 @@
 
 ## What belongs here
 
-A Docker runner control plane and a chat app for Codex, Claude Code, and
-OpenCode. The baseline should let developers build locally, connect their own
-provider accounts, send a message, continue the same conversation, stop a turn,
-and reopen retained history. Each provider has its own setup requirements.
+Both launch modes run independently of Laomedo and Langflow.
 
-Laomedo keeps its workflow authoring, graph execution, app settings, and
-deployment integration. The standalone chat needs its own local owner and
-conversation storage. Preserve the runner's ownership, invocation identifiers,
-authentication, and cancellation behavior at that boundary.
+- **Native:** The terminal chat calls the installed Codex CLI, sends prompts
+  over stdin, and resumes an exact native thread. The OS user and the
+  provider's sign-in supply identity. Codex stores the thread. See the
+  [quick start](../README.md#run-the-native-chat).
+- **Docker:** The planned control plane and chat app cover Codex, Claude Code,
+  and OpenCode. The chat needs its own local owner, UI, and conversation
+  storage. Preserve invocation identifiers, runner-side authorization, and
+  cancellation across that boundary.
 
 ## Source inventory
 
@@ -24,15 +25,14 @@ Inspected [Laomedo develop at dddca4771](https://github.com/amadou-6e/laomedo/tr
   provide provider adapters, runner HTTP handling, workspace lifetime, and
   private state. The runner extra uses public
   [py-docker](https://github.com/amadou-6e/py-docker/tree/49652f4281b37e62fb43404532a376a3f1f2e07d).
-  Isolate the runner's service start and configuration from the Langflow launcher.
+  Give the extracted runner its own service entry point and configuration.
 - [Chat frontend](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/frontend/langflow-skill-viewer/assistant)
-  includes the composer, history, messages, and provider selection. It imports
-  application auth context, navigation and error components. Provide standalone
-  equivalents at those interfaces and serve the frontend with its own API client.
+  is a reference for the composer, history, messages, and provider selection.
+  Build the Docker chat UI around a standalone API client.
 - [Assistant service](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/src/laomedo/integrations/langflow/assistant)
-  currently runs inside Langflow and interfaces with its identity and database
-  lifecycle. Extract conversation and turn handling behind a local app owner.
-  Keep the graph catalogue, graph permissions, and workflow MCP actions in Laomedo.
+  is a reference for turn handling and recovery. Implement those operations
+  against the standalone owner and storage boundary. Laomedo remains the owner
+  of workflow and graph features.
 
 The upstream [runner API](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
 and [application assistant](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
@@ -55,8 +55,11 @@ the available images.
 The OpenCode controller also built from a separate source-only context containing
 its three manifest-listed inputs. The build ran the image's pinned npm install
 and version check. The new image returned `1.18.33` with networking disabled.
-Fresh Codex, Claude and OpenCode worker builds, standalone chat, and
-authenticated provider turns still need verification.
+Fresh Codex, Claude and OpenCode worker builds and Docker chat still need
+verification. Native chat tests cover successful Codex start and resume,
+failed turns, and mismatched thread IDs with controlled CLI output.
+The installed Codex 0.177.4 CLI accepted the launch and resume flag syntax
+in help mode. Authenticated provider turns remain unverified.
 
 ## First runnable release
 
