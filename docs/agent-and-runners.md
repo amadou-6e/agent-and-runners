@@ -50,8 +50,13 @@ OpenCode worker returned `codex-cli 0.159.2`, Claude returned
 The containers had no network or host mounts, a read-only root filesystem, and
 an ephemeral writable home. The writable home resolved initialization failures
 and warnings seen with the first read-only probe. This validates CLI startup on
-the available images. A fresh build from the extracted contexts, standalone chat
-end-to-end, and authenticated provider turns still need verification.
+the available images.
+
+The OpenCode controller also built from a separate source-only context containing
+its three manifest-listed inputs. The build ran the image's pinned npm install
+and version check. The new image returned `1.18.33` with networking disabled.
+Fresh Codex, Claude and OpenCode worker builds, standalone chat, and
+authenticated provider turns still need verification.
 
 ## First runnable release
 
