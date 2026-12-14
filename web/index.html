@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent and Runners</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script defer src="/chat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Agent and Runners</h1>
+    <div class="controls">
+      <label>Backend <select id="backend" disabled></select></label>
+      <button id="new" type="button" disabled>New chat</button>
+    </div>
+  </header>
+  <main>
+    <div id="transcript" role="log" aria-label="Conversation"></div>
+    <form id="composer" aria-label="Send a message">
+      <p id="status" role="status">Connecting to the local chat service…</p>
+      <div class="entry">
+        <textarea id="prompt" rows="2" maxlength="12000" required
+          aria-label="Message" placeholder="Write a message" disabled></textarea>
+        <button id="send" type="submit" disabled>Send</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

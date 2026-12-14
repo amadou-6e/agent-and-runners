@@ -2,16 +2,21 @@
 
 ## What belongs here
 
-Both launch modes run independently of Laomedo and Langflow.
+Both launch modes share one browser UI. The UI lists the backends registered
+with the local chat service and sends each turn through the same endpoint.
 
-- **Native:** The terminal chat calls the installed Codex CLI, sends prompts
+- **Native:** The first adapter calls the installed Codex CLI, sends prompts
   over stdin, and resumes an exact native thread. The OS user and the
   provider's sign-in supply identity. Codex stores the thread. See the
   [quick start](../README.md#run-the-native-chat).
-- **Docker:** The planned control plane and chat app cover Codex, Claude Code,
-  and OpenCode. The chat needs its own local owner, UI, and conversation
-  storage. Preserve invocation identifiers, runner-side authorization, and
-  cancellation across that boundary.
+- **Docker:** The planned control plane covers Codex, Claude Code, and OpenCode.
+  Register each Docker runner adapter in the same service. Preserve invocation
+  identifiers, runner-side authorization, and cancellation across that boundary.
+
+Each adapter receives prompt text and its own opaque conversation reference.
+It returns a confirmed reference and reply. The service keeps those references
+server-side and keeps each backend's transcript separate. A failed turn keeps
+the last confirmed transcript and requires a fresh chat before dispatching again.
 
 ## Source inventory
 
@@ -28,7 +33,7 @@ Inspected [Laomedo develop at dddca4771](https://github.com/amadou-6e/laomedo/tr
   Give the extracted runner its own service entry point and configuration.
 - [Chat frontend](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/frontend/langflow-skill-viewer/assistant)
   is a reference for the composer, history, messages, and provider selection.
-  Build the Docker chat UI around a standalone API client.
+  Its interactions inform the shared chat UI.
 - [Assistant service](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/src/laomedo/integrations/langflow/assistant)
   is a reference for turn handling and recovery. Implement those operations
   against the standalone owner and storage boundary. Laomedo remains the owner
@@ -56,10 +61,11 @@ The OpenCode controller also built from a separate source-only context containin
 its three manifest-listed inputs. The build ran the image's pinned npm install
 and version check. The new image returned `1.18.33` with networking disabled.
 Fresh Codex, Claude and OpenCode worker builds and Docker chat still need
-verification. Native chat tests cover successful Codex start and resume,
-failed turns, and mismatched thread IDs with controlled CLI output.
-The installed Codex 0.177.4 CLI accepted the launch and resume flag syntax
-in help mode. Authenticated provider turns remain unverified.
+verification. Six automated tests cover Codex start and exact resume,
+loopback authorization, multiple registered backends, and failed turns.
+An Edge smoke test switched between two fixture backends in the same UI and
+sent a follow-up to the original conversation. The Docker fixture exercised
+routing. Live provider and Docker chat verification remain open.
 
 ## First runnable release
 
@@ -69,10 +75,9 @@ in help mode. Authenticated provider turns remain unverified.
 2. Package manifest-listed Docker contexts and the runner service entry point.
    Validate clean builds and zero-turn readiness without provider credentials.
    Keep the runner control capability in the host service and outside the browser.
-3. Package chat with a local owner, isolated conversation storage, and a
-   same-origin API. Test fresh turns, resume, stop, restart, and refusal when
-   identity or provider readiness changes using controlled fixtures. Follow
-   with one explicit live acceptance run per supported provider.
+3. Connect the Docker adapters to the shared chat. Test fresh turns, resume,
+   stop, restart, and refusal when identity or provider readiness changes.
+   Follow with one explicit live acceptance run per supported provider.
 4. Document consumer setup so a developer can build and run the baseline from
    the public repo using their own provider accounts. Record platform constraints
    and image distribution terms before shipping binaries.

@@ -1,8 +1,8 @@
 # Agent and Runners
 
-Agent and Runners is a standalone runner and chat baseline for application
-developers. The native terminal chat is the smallest way to try it. The Docker
-runner and standalone chat app are tracked in issue #1.
+Agent and Runners uses one browser chat for every registered backend.
+Local Codex is the first adapter. Docker-backed Codex, Claude Code, and
+OpenCode are planned for the same interface.
 
 ## Run the native chat
 
@@ -11,22 +11,23 @@ Install Python 3.10 or later and the
 your PATH and sign in using the CLI. From the repository directory, run:
 
 ```console
-python native_chat.py --workspace /path/to/your/project
+python chat.py --workspace /path/to/your/project
 ```
 
-Send another line to continue the same thread. Use `/exit` to quit or
-Ctrl+C to interrupt the local command. To reopen the same thread, pass the ID
-printed after the first successful turn:
+Open the loopback URL printed in your terminal. Select a backend, send a
+message, and use the same chat for follow-ups. **New chat** starts a fresh
+conversation on the selected backend. Stop the local server with Ctrl+C
+when finished.
 
-```console
-python native_chat.py --workspace /path/to/your/project --resume THREAD_ID
-```
+The launcher binds to the local machine and issues a private browser access
+link. Keep the link private. The browser transcript stays in this process.
+Codex saves native threads in its own history. To continue a known Codex thread
+in a new server, pass `--resume CODEX_THREAD_ID` at launch. This restores the
+provider context for follow-ups. The browser starts a new transcript.
 
-This version uses the signed-in Codex CLI, its read-only sandbox, and its own
-thread storage. It needs no container, application account, or separate
-database. The selected provider processes your prompts, and Codex retains the
-conversation according to its native settings. Claude Code and OpenCode are
-planned for the Docker path.
+The native adapter uses the signed-in Codex CLI and its read-only sandbox.
+It needs no container, Langflow instance, application account, or separate
+database. The selected backend processes your prompts.
 
 The [Agent and Runners report](docs/agent-and-runners.md) records the source
 revision, the dependency boundary, and the runner checks completed so far.
