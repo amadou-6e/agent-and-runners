@@ -7,8 +7,7 @@ with the local chat service and sends each turn through the same endpoint.
 
 - **Native:** The first adapter calls the installed Codex CLI, sends prompts
   over stdin, and resumes an exact native thread. The OS user and the
-  provider's sign-in supply identity. Codex stores the thread. See the
-  [quick start](../README.md#run-the-native-chat).
+  provider's sign-in supply identity. Codex stores the thread.
 - **Docker:** The planned control plane covers Codex, Claude Code, and OpenCode.
   Register each Docker runner adapter in the same service. Preserve invocation
   identifiers, runner-side authorization, and cancellation across that boundary.
@@ -69,7 +68,8 @@ verification. Six automated tests cover Codex start and exact resume,
 loopback authorization, multiple registered backends, and failed turns.
 An Edge smoke test switched between two fixture backends in the same UI and
 sent a follow-up to the original conversation. The Docker fixture exercised
-routing. Live provider and Docker chat verification remain open.
+routing in the initial browser implementation. The source port supersedes
+that UI. Live provider and Docker chat verification remain open.
 
 A separate local source port builds the existing React chat and provider
 Settings routes without a Langflow installation. It has a local browser
@@ -80,6 +80,11 @@ Native model discovery was checked against the installed Codex app-server.
 Live sign-in and provider turns, Claude and OpenCode adapters, and native
 commands and activity parity remain open. The extracted UI files are staged
 locally pending the reuse license.
+
+The local native turn uses a dedicated Codex profile and a restricted, text-only
+configuration. On the tested Windows host, Codex's unelevated sandbox refused
+the filesystem read restrictions in a no-turn diagnostic. Live native chat
+remains blocked on verifying a supported isolation configuration.
 
 ## First runnable release
 
