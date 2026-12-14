@@ -32,8 +32,12 @@ Inspected [Laomedo develop at dddca4771](https://github.com/amadou-6e/laomedo/tr
   [py-docker](https://github.com/amadou-6e/py-docker/tree/49652f4281b37e62fb43404532a376a3f1f2e07d).
   Give the extracted runner its own service entry point and configuration.
 - [Chat frontend](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/frontend/langflow-skill-viewer/assistant)
-  is a reference for the composer, history, messages, and provider selection.
-  Its interactions inform the shared chat UI.
+  is the source for the standalone composer, history, messages and account/model
+  selection. Reuse its React components and styles. Move host services behind
+  standalone adapters.
+- [Provider connections](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/frontend/langflow-skill-viewer/providers)
+  supplies the account list, provider picker, sign-in handoffs, and recovery
+  screens. Reuse those screens behind the standalone connection API.
 - [Assistant service](https://github.com/amadou-6e/laomedo/tree/dddca4771fc246fc4c2452a2c0f5617e3697d138/src/laomedo/integrations/langflow/assistant)
   is a reference for turn handling and recovery. Implement those operations
   against the standalone owner and storage boundary. Laomedo remains the owner
@@ -66,6 +70,16 @@ loopback authorization, multiple registered backends, and failed turns.
 An Edge smoke test switched between two fixture backends in the same UI and
 sent a follow-up to the original conversation. The Docker fixture exercised
 routing. Live provider and Docker chat verification remain open.
+
+A separate local source port builds the existing React chat and provider
+Settings routes without a Langflow installation. It has a local browser
+session, conversation store, and app-owned Codex profile. It uses the extracted
+Codex device sign-in helper. A controlled browser walkthrough verified the
+provider picker, pending and completed sign-in screens, and a chat response.
+Native model discovery was checked against the installed Codex app-server.
+Live sign-in and provider turns, Claude and OpenCode adapters, and native
+commands and activity parity remain open. The extracted UI files are staged
+locally pending the reuse license.
 
 ## First runnable release
 
