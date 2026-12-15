@@ -9,3 +9,10 @@ original UI and runner files from the pinned public Laomedo revision. The
 [Agent and Runners report](docs/agent-and-runners.md) records verification and
 remaining live acceptance. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
+
+## License
+
+The original Agent and Runners code and documentation are available under the
+[MIT License](LICENSE). The build fetches pinned Laomedo sources and installs
+third-party dependencies under their respective terms. See the [source and
+distribution notes](docs/agent-and-runners.md#source-and-distribution).

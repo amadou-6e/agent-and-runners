@@ -61,13 +61,20 @@ Live Claude and OpenCode chat, a Docker-free Codex reply, and broader recovery
 with live containers remain open. Provider command coverage is limited to the
 verified paths above. Workflow authoring remains in Laomedo.
 
-The source recipe fetches the pinned Laomedo code locally. The standalone
-repository and the pinned Laomedo tree have no repository-wide license file.
-Reusable release terms for this repository and permission for redistributing
-the upstream sources or runner images remain open.
-
 The [runner API](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
 and [application assistant](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
 are reference contracts for the original Laomedo behavior. This extraction
 does not modify those contracts. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
+
+## Source and distribution
+
+The original code and documentation in Agent and Runners are available under
+the [MIT License](../LICENSE). The build fetches the pinned Laomedo code and
+installs provider tools locally. Those components keep their own terms.
+
+Permission to redistribute the pinned Laomedo sources and bundled runner
+images remains a separate release decision. The owner confirmed the applicable
+[Claude Code product terms](https://code.claude.com/docs/en/legal-and-compliance#can-customers-offer-claude-code-in-their-products)
+for the current distribution plan. The Docker recipe installs the official
+Claude Code binary, and each user connects their own provider account.
