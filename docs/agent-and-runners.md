@@ -37,10 +37,15 @@ installed CLI on Linux or WSL. See the [app setup](../app/README.md).
   empty account store. The browser displayed the original three-provider picker
   and OpenCode setup. A Codex browser fixture exercised its device code screens,
   the first reply, history after reload, and a follow-up in the same conversation.
-- Docker-backed Codex and Claude reached their official sign-in handoffs. Both
-  attempts were cancelled before connecting an account. OpenCode saved,
-  deduplicated and removed a synthetic Go key through the local account service
-  without sending it to the provider.
+- Docker-backed Codex completed device authorization and returned a real reply.
+  Reloading the browser restored the conversation, and Codex answered a
+  follow-up that depended on the previous reply. A separate live stop check
+  showed the runner acknowledge the stop and left the completed replies in
+  history.
+- Docker-backed Claude reached its official sign-in handoff. OpenCode saved,
+  deduplicated and removed a synthetic Go key through the local account service.
+  The Claude account completion and live model replies for Claude and OpenCode
+  are still pending.
 - Automated contract tests exercised each provider through a local runner API
   fixture, including exact resume, stop confirmation, acknowledgement recovery,
   and explicit slash-command admission. No real provider model generated those
@@ -52,12 +57,14 @@ installed CLI on Linux or WSL. See the [app setup](../app/README.md).
 
 ## Remaining acceptance
 
-Real accounts are needed to verify device authorization, Claude completion,
-OpenCode Go access, and live start, resume, stop, and activity for each runner.
-Broader recovery with live containers and provider command coverage remain open.
-The standalone baseline excludes Langflow workflow-authoring capabilities.
-The source recipe fetches the original public code locally. Redistribution
-terms for bundling that code or publishing runner images remain open.
+Live Claude and OpenCode chat, a Docker-free Codex reply, and broader recovery
+with live containers remain open. Provider command coverage is limited to the
+verified paths above. Workflow authoring remains in Laomedo.
+
+The source recipe fetches the pinned Laomedo code locally. The standalone
+repository and the pinned Laomedo tree have no repository-wide license file.
+Reusable release terms for this repository and permission for redistributing
+the upstream sources or runner images remain open.
 
 The [runner API](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
 and [application assistant](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)

@@ -9,14 +9,18 @@ from the pinned public source archive and stages the selected code locally.
 
 ## Build and preview
 
-With Python 3.10+, Node.js 20+, and curl:
+From the repository root, with Python 3.10+, Node.js 20+, and curl on your
+PATH:
 
-```powershell
+```sh
+cd app
 npm ci --ignore-scripts
 python -B prepare_source.py
 npm run build
-python -B standalone.py --fixture --state .\fixture-preview
+python -B standalone.py --fixture --state fixture-preview
 ```
+
+Use `python3` if that is how your system exposes Python.
 
 Open the loopback link printed by the launcher. Use **Settings → Providers →
 Add provider → Codex → Continue** to see the device and completion screens.
@@ -33,7 +37,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B standalone.py --docker --state "$env:LOCALAPPDATA\AgentAndRunners"
 ```
 
-On Linux use `.venv/bin/python` and a private directory under your home directory.
+On Linux, use the same build steps, then start Docker mode with:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-docker.txt
+mkdir -p "$HOME/.local/state"
+.venv/bin/python -B standalone.py --docker --state "$HOME/.local/state/agent-and-runners"
+```
+
 Open the loopback link printed by the launcher. In **Settings → Providers**,
 connect Codex using device sign-in, Claude using the official sign-in page and
 completion code, or OpenCode using a Go key. In **Assistant**, pick the saved
@@ -48,11 +60,12 @@ On Linux or WSL with the pinned Codex CLI `0.177.4` and Node.js on `PATH`, start
 the same app without `--docker`, using a separate private state directory.
 
 ```bash
+mkdir -p "$HOME/.local/state"
 python3 -B standalone.py --state "$HOME/.local/state/agent-and-runners-native"
 ```
 
-The launcher creates the app's state directory. Create its parent first if it
-does not exist. The app checks whether the CLI's sandbox can run and deny a
+The launcher creates the app's state directory under the existing parent.
+The app checks whether the CLI's sandbox can run and deny a
 synthetic file read before enabling provider sign-in and chat. The Codex profile
 is app-owned and separate from any existing terminal login. Native mode supports
 text chat with shell, apps and plugins disabled.
@@ -62,3 +75,17 @@ and Langflow workflow tools are outside this baseline. The source archive can be
 supplied offline with `prepare_source.py --archive PATH` when it contains the
 exact pinned revision. The generated source, dependencies, and user state stay
 outside the published Git tree.
+
+## Application entry points
+
+- [shell/main.tsx](shell/main.tsx) wires the standalone navigation, theme, chat,
+  and provider settings. Build it after staging the pinned components.
+- [standalone.py](standalone.py) owns the local HTTP routes and conversation
+  store. The browser uses its same-origin `/api/assistant` and `/api/providers`
+  routes through [shell/transport.ts](shell/transport.ts).
+- [docker_runner.py](docker_runner.py) adapts those host routes to the three
+  Docker controllers. A replacement frontend should send requests through the
+  host so account credentials and controller tokens stay server-side.
+- [codex_backend.py](codex_backend.py) implements the Docker-free text-chat
+  path. [test_docker_mode.py](test_docker_mode.py) shows the host and runner
+  interaction with synthetic provider data.
