@@ -23,6 +23,7 @@ from docker_runner import ResumeRejected, RunnerRefused
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
 STATUS_ERROR_SECONDS = 30
+CODEX_RESTART_REFUSAL = "resume_after_runner_restart_forbidden"
 
 NATIVE_FLAGS = [
     "-a",
@@ -124,19 +125,29 @@ class Chat:
         self.docker_catalogs = {}
         recovering = []
         for row in self.rows.values():
-            active = row["conversation"]["active_message_id"]
+            conversation = row["conversation"]
+            active = conversation["active_message_id"]
             if active:
                 message = next(
                     (item for item in row["messages"] if item["id"] == active), None
                 )
                 if self.docker and message is not None:
-                    recovering.append((row["conversation"], message))
+                    recovering.append((conversation, message))
                     continue
-                row["conversation"].update(active_message_id=None, state="attention")
+                conversation.update(active_message_id=None, state="attention")
                 if message is not None:
                     message.update(
                         state="unknown", error_code="assistant_dispatch_unknown"
                     )
+            elif (
+                self.docker
+                and conversation["provider"] == "codex"
+                and conversation["state"] == "idle"
+                and conversation.get("thread_id")
+                and row["messages"]
+                and row["messages"][-1].get("error_code") == CODEX_RESTART_REFUSAL
+            ):
+                conversation.update(state="attention", error_code=CODEX_RESTART_REFUSAL)
         self.save()
         for conversation, message in recovering:
             Thread(
@@ -240,7 +251,7 @@ class Chat:
             raise ValueError("provider_connection_busy")
         connection = self.connection(conversation)
         if conversation["state"] == "attention":
-            raise ValueError("assistant_dispatch_unknown")
+            raise ValueError(conversation.get("error_code") or "assistant_dispatch_unknown")
         if not self.native_available:
             raise ValueError("provider_connection_unavailable")
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
@@ -408,8 +419,16 @@ class Chat:
                 time.sleep(0.25)
         except RunnerRefused as refusal:
             with self.lock:
-                message.update(state="failed", error_code=str(refusal))
-                conversation.update(state="idle")
+                code = str(refusal)
+                message.update(state="failed", error_code=code)
+                if (
+                    code == CODEX_RESTART_REFUSAL
+                    and conversation["provider"] == "codex"
+                    and conversation.get("thread_id")
+                ):
+                    conversation.update(state="attention", error_code=code)
+                else:
+                    conversation.update(state="idle")
         except (ValueError, KeyError, TypeError, OSError, self.docker.failure):
             pass
         finally:

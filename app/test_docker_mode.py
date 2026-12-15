@@ -14,7 +14,7 @@ from uuid import uuid4
 import sys
 
 from docker_runner import DockerRunner, NoRedirect, PROVIDERS
-from standalone import StandaloneServer
+from standalone import Chat, StandaloneServer
 
 sys.path.insert(0, str(Path(__file__).parent / "_runner" / "src"))
 from laomedo.agents.agents.base.models import ResumeDispatchRequest
@@ -78,13 +78,18 @@ class RunnerFixture(BaseHTTPRequestHandler):
             if data["task"] in {
                 "Refuse after reservation",
                 "Unknown after reservation",
+                "Refuse after restart",
             }:
-                refused = data["task"] == "Refuse after reservation"
+                errors = {
+                    "Refuse after reservation": "resume_context_changed",
+                    "Refuse after restart": "resume_after_runner_restart_forbidden",
+                }
+                error = errors.get(data["task"])
                 self.server.refused_resumes[attempt] = {
                     "run_id": current["run_id"],
                     "activity_attempt_id": attempt,
-                    "status": "failed" if refused else "unknown",
-                    "error_category": "resume_context_changed" if refused else None,
+                    "status": "failed" if error else "unknown",
+                    "error_category": error,
                 }
                 self.reply(
                     {"run_id": current["run_id"], "activity_attempt_id": attempt}, 202
@@ -170,7 +175,7 @@ class DockerContractTests(unittest.TestCase):
         ]
         self.app.chat.docker = runner
 
-    def choose(self, account):
+    def choose(self, account, **conversation):
         chat = self.app.chat
         binding = dict(
             provider=account["provider"],
@@ -181,7 +186,7 @@ class DockerContractTests(unittest.TestCase):
             "GET", ["models"], {}, {**binding, "connection_generation": "1"}
         )
         return chat.create(
-            {**binding, "model": result["models"][0]["id"], "effort": "default"}
+            {**binding, "model": result["models"][0]["id"], "effort": "default", **conversation}
         )["id"]
 
     def send(self, key, text):
@@ -296,6 +301,53 @@ class DockerContractTests(unittest.TestCase):
             refused["conversation"]["workspace_hash"],
             prior["conversation"]["workspace_hash"],
         )
+
+    def test_restart_refusal_requires_an_explicit_linked_conversation(self):
+        account = self.accounts[0]
+        key = self.choose(account)
+        self.send(key, "First message")
+        prior = self.until_finished(key)
+        self.send(key, "Refuse after restart")
+        retained = self.until_finished(key)
+        self.assertEqual(retained["messages"][0], prior["messages"][0])
+        self.assertEqual(retained["messages"][-1]["state"], "failed")
+        self.assertEqual(retained["conversation"]["state"], "attention")
+        self.assertEqual(
+            retained["conversation"]["error_code"], "resume_after_runner_restart_forbidden"
+        )
+        self.assertEqual(retained["conversation"]["thread_id"], prior["conversation"]["thread_id"])
+        with self.assertRaisesRegex(ValueError, "^resume_after_runner_restart_forbidden$"):
+            self.send(key, "Do not send to the old thread")
+        self.assertEqual(len(self.endpoint.calls), 2)
+
+        linked = self.choose(account, linked_conversation_id=key)
+        self.assertEqual(len(self.endpoint.calls), 2)
+        self.send(linked, "Explicit linked message")
+        result = self.until_finished(linked)
+        self.assertEqual(result["conversation"]["linked_conversation_id"], key)
+        self.assertNotEqual(result["conversation"]["thread_id"], prior["conversation"]["thread_id"])
+        self.assertEqual(result["messages"][-1]["response"], "Reply to Explicit linked message")
+        self.assertEqual(len(self.endpoint.calls), 3)
+        self.assertEqual(self.endpoint.calls[-1][0], "/v1/runs/async")
+
+    def test_reopening_a_saved_restart_refusal_restores_its_attention_state(self):
+        key = self.choose(self.accounts[0])
+        self.send(key, "First message")
+        prior = self.until_finished(key)
+        self.send(key, "Refuse after restart")
+        legacy = self.until_finished(key)
+        saved = self.app.chat.rows[key]["conversation"]
+        saved.update(state="idle", error_code=None)
+        self.app.chat.save()
+        reopened = Chat(self.state, self.app.account, self.state, docker=self.app.chat.docker)
+        result = reopened.routes("GET", ["conversations", key], {})
+        self.assertEqual(result["conversation"]["state"], "attention")
+        self.assertEqual(
+            result["conversation"]["error_code"], "resume_after_runner_restart_forbidden"
+        )
+        self.assertEqual(result["conversation"]["thread_id"], prior["conversation"]["thread_id"])
+        self.assertEqual(result["messages"], legacy["messages"])
+        self.assertEqual(len(self.endpoint.calls), 2)
 
     def test_unknown_resume_receipt_does_not_redispatch_or_unlock(self):
         key = self.choose(self.accounts[0])
