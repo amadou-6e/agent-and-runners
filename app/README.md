@@ -18,9 +18,9 @@ npm run build
 python -B standalone.py --fixture --state .\fixture-preview
 ```
 
-Open the loopback link printed by the launcher. Use **Providers → Add provider
-→ Codex → Continue** to see the device and completion screens. Fixture
-sign-in and replies are synthetic.
+Open the loopback link printed by the launcher. Use **Settings → Providers →
+Add provider → Codex → Continue** to see the device and completion screens.
+Fixture sign-in and replies are synthetic.
 
 ## Docker
 
@@ -34,9 +34,10 @@ python -m venv .venv
 ```
 
 On Linux use `.venv/bin/python` and a private directory under your home directory.
-Open the loopback link printed by the launcher. In **Providers**, connect Codex
-using device sign-in, Claude using the official sign-in page and completion code,
-or OpenCode using a Go key. In **Chat**, pick the saved connection and model.
+Open the loopback link printed by the launcher. In **Settings → Providers**,
+connect Codex using device sign-in, Claude using the official sign-in page and
+completion code, or OpenCode using a Go key. In **Assistant**, pick the saved
+connection and model.
 The runner builds or resolves the pinned images from the local recipes. The app
 keeps runner credentials and the runner HTTP capability out of the browser and
 stores conversation history in the selected private state directory.

@@ -10,24 +10,24 @@ import "@fontsource-variable/inter/standard.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./theme.css";
 
-const headerAction = "flex h-8 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-primary";
+const headerAction = "flex h-8 items-center gap-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-primary";
 
 function AppHeader({ fixture }: { fixture: boolean }) {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b bg-background pl-2.5 pr-2">
-      <Link to="/assistant" className={`w-8 px-0 ${headerAction}`} aria-label="Agent and Runners home" title="Agent and Runners">
+      <Link to="/assistant" className={`${headerAction} w-8 justify-center`} aria-label="Agent and Runners home" title="Agent and Runners">
         <Workflow size={20} aria-hidden="true" />
       </Link>
       <nav className="flex items-center gap-3" aria-label="App">
         {fixture && <span className="text-xs text-muted-foreground">Fixture preview</span>}
-        <NavLink to="/assistant" className={headerAction}>
+        <NavLink to="/assistant" className={`${headerAction} px-2`}>
           <MessageSquare size={16} aria-hidden="true" /> Assistant
         </NavLink>
-        <a href="https://github.com/amadou-6e/agent-and-runners" className={headerAction} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
+        <a href="https://github.com/amadou-6e/agent-and-runners" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
           <Github size={16} aria-hidden="true" />
         </a>
         <span className="h-7 w-px bg-border" aria-hidden="true" />
-        <NavLink to="/settings/providers" className={headerAction} aria-label="Settings" title="Settings">
+        <NavLink to="/settings/providers" className={`${headerAction} px-2`} aria-label="Settings" title="Settings">
           <Settings size={16} aria-hidden="true" />
         </NavLink>
       </nav>
@@ -96,8 +96,16 @@ function Shell() {
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
 function setTheme() {
-  const preference = localStorage.getItem("themePreference");
-  document.documentElement.classList.toggle("dark", preference === "dark" || (preference !== "light" && dark.matches));
+  let useDark = dark.matches;
+  try {
+    const preference = localStorage.getItem("themePreference");
+    if (preference === "dark" || preference === "light") {
+      useDark = preference === "dark";
+    }
+  } catch {
+    // The browser color scheme also works with site storage disabled.
+  }
+  document.documentElement.classList.toggle("dark", useDark);
 }
 dark.addEventListener("change", setTheme);
 window.addEventListener("storage", event => { if (event.key === "themePreference") setTheme(); });
