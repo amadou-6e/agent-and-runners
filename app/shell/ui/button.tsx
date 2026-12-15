@@ -1,16 +1,41 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { twMerge } from "tailwind-merge";
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: string; size?: string; ignoreTitleCase?: boolean;
+  variant?: "default" | "outline" | "ghost" | "destructive";
+  size?: "default" | "icon";
+  ignoreTitleCase?: boolean;
+  asChild?: boolean;
+};
+
+const variants = {
+  default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+  outline: "border border-control hover:bg-muted hover:text-accent-foreground",
+  ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
 };
 
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
-  { className = "", variant = "default", size, ignoreTitleCase, type = "button", ...props }, ref,
+  { className, variant = "default", size, asChild, ignoreTitleCase, children, type = "button", ...props }, ref,
 ) {
-  const tone = variant === "outline" ? "border bg-background"
-    : variant === "ghost" ? "hover:bg-muted"
-    : variant === "destructive" ? "bg-destructive text-destructive-foreground"
-    : "bg-primary text-primary-foreground";
-  const spacing = size === "icon" ? "h-8 w-8" : "min-h-8 px-3 py-1.5";
-  return <button ref={ref} type={type} className={`inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium disabled:opacity-50 ${tone} ${spacing} ${className}`} {...props} />;
+  const Component = asChild ? Slot : "button";
+  const label = typeof children === "string" && !ignoreTitleCase
+    ? children.split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ")
+    : children;
+  return (
+    <Component
+      ref={ref}
+      type={asChild ? undefined : type}
+      className={twMerge(
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        variants[variant],
+        size === "icon" ? "p-1" : "h-10 px-4 py-2",
+        className,
+      )}
+      {...props}
+    >
+      {label}
+    </Component>
+  );
 });

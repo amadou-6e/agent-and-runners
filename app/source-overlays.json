@@ -79,9 +79,19 @@
           "\n"
         ],
         [
+          1827,
+          1881,
+          "  const { userData } = useContext(AuthContext);\n  const owner = userData?.id;\n"
+        ],
+        [
           35116,
           35412,
           ""
+        ],
+        [
+          37124,
+          37124,
+          "                    supportedProviders={userData?.providers}\n"
         ],
         [
           40228,
@@ -110,13 +120,13 @@
         ]
       ]
     },
-    "frontend/langflow-skill-viewer/assistant/conversation/ConversationTitle.tsx": {
-      "sha256": "8f85d7a2a40e8f43231da2c5ecc8a4e75a60d117f424ff57412138223580da88",
+    "frontend/langflow-skill-viewer/assistant/composer/Composer.tsx": {
+      "sha256": "e703f236ec90f7756c1c67a010d5edb1ba2f5acb05410f136e0abc3fade9dfc1",
       "changes": [
         [
-          2317,
-          2374,
-          "            {conversation?.title ?? \"Assistant\"}\n"
+          5049,
+          5104,
+          "mt-1 flex items-center justify-end gap-2 px-1"
         ]
       ]
     },
@@ -124,19 +134,24 @@
       "sha256": "db50c383cf0a66a929a489b601c4021f6ecde1a962629f429be8888374643e6d",
       "changes": [
         [
+          186,
+          186,
+          "  supportedProviders,\n"
+        ],
+        [
+          274,
+          274,
+          "  supportedProviders?: string[];\n"
+        ],
+        [
           1449,
           1570,
-          "        Choose a provider to start a conversation.\n"
+          "        Choose a provider and start a conversation with your connected account.\n"
         ],
         [
-          1789,
           1894,
-          "            [\"claude\", \"Claude\", \"Adapter pending\"],\n            [\"opencode\", \"OpenCode\", \"Adapter pending\"],\n"
-        ],
-        [
-          2416,
-          2451,
-          "                disabled={pending || id !== \"codex\"}\n"
+          1941,
+          "          ].filter(([id]) => !supportedProviders || supportedProviders.includes(id)).map(([id, name, description]) => (\n"
         ],
         [
           3517,
@@ -181,7 +196,7 @@
         [
           21852,
           22132,
-          "          {rows === undefined ? <p role=\"status\">{error ? \"Could not load providers.\" : \"Loading providers\u2026\"}</p> : rows.length === 0 ? <div className=\"gc-empty\"><h2>No providers connected</h2><p className=\"gc-muted\">Add a provider account to use it in chat.</p></div> : <>\n"
+          "          {rows === undefined ? <p role=\"status\">{error ? \"Could not load providers.\" : \"Loading providers…\"}</p> : rows.length === 0 ? <div className=\"gc-empty\"><h2>No providers connected</h2><p className=\"gc-muted\">Add a provider account to use it in chat.</p></div> : <>\n"
         ],
         [
           23087,
