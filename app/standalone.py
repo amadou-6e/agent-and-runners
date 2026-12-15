@@ -159,7 +159,16 @@ class Chat:
             if row["connection_id"] == data.get("connection_id") and row[
                 "provider"
             ] == data.get("provider"):
-                if row["auth_state"] != "ready" or row["lifecycle"] != "connected":
+                # The OpenCode controller verifies custody of a locally saved Go key.
+                unverified_go_key = (
+                    self.docker is not None
+                    and row["provider"] == "opencode"
+                    and row.get("method") == "opencode_go_key"
+                    and row["auth_state"] == "unavailable"
+                )
+                if row["lifecycle"] != "connected" or (
+                    row["auth_state"] != "ready" and not unverified_go_key
+                ):
                     break
                 if row["generation"] != data.get("connection_generation"):
                     raise ValueError("provider_connection_changed")

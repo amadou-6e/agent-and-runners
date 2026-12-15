@@ -162,6 +162,8 @@ class DockerContractTests(unittest.TestCase):
             }
             for name in PROVIDERS
         ]
+        opencode = next(row for row in self.accounts if row["provider"] == "opencode")
+        opencode.update(method="opencode_go_key", auth_state="unavailable")
         runner.connections = lambda: self.accounts
         runner.catalog = lambda binding: [
             {"id": binding["provider"] + "-model", "efforts": ["default"]}
@@ -227,6 +229,28 @@ class DockerContractTests(unittest.TestCase):
         self.assertEqual(
             {row["conversation"]["provider"] for row in stored.values()}, set(PROVIDERS)
         )
+
+    def test_ineligible_connections_cannot_load_the_catalog(self):
+        accounts = {row["provider"]: row for row in self.accounts}
+        unavailable = "provider_connection_unavailable"
+        cases = (
+            ({**accounts["codex"], "auth_state": "unavailable"}, 1, unavailable),
+            ({**accounts["claude"], "auth_state": "unavailable"}, 1, unavailable),
+            ({**accounts["opencode"], "auth_state": "revoked"}, 1, unavailable),
+            ({**accounts["opencode"], "method": "other"}, 1, unavailable),
+            ({**accounts["opencode"], "lifecycle": "disconnecting"}, 1, unavailable),
+            (accounts["opencode"], 2, "provider_connection_changed"),
+        )
+        for account, generation, error in cases:
+            with self.subTest(account=account, generation=generation):
+                self.accounts[:] = [account]
+                query = {
+                    "provider": account["provider"],
+                    "connection_id": account["connection_id"],
+                    "connection_generation": str(generation),
+                }
+                with self.assertRaisesRegex(ValueError, f"^{error}$"):
+                    self.app.chat.routes("GET", ["models"], {}, query)
 
     def test_stop_targets_exact_active_attempt_and_waits_for_confirmation(self):
         key = self.choose(self.accounts[0])
