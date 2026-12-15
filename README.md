@@ -12,7 +12,7 @@ tracks the standalone baseline.
 
 ## License
 
-The original Agent and Runners code and documentation are available under the
-[MIT License](LICENSE). The build fetches pinned Laomedo sources and installs
-third-party dependencies under their respective terms. See the [source and
+The [MIT License](LICENSE) covers the original Agent and Runners code and
+documentation and the selected Laomedo source fetched by the build. Third-party
+dependencies and provider tools retain their respective terms. See the [source and
 distribution notes](docs/agent-and-runners.md#source-and-distribution).

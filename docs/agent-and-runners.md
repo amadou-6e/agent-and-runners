@@ -33,48 +33,57 @@ installed CLI on Linux or WSL. See the [app setup](../app/README.md).
   Docker's build cache. Codex, Claude, OpenCode, and the OpenCode worker passed
   the registry version checks with no network or credentials at runtime. The
   app uses its own image tags and image-build state, independently of Laomedo.
-- The standalone Docker app started using a fresh Python environment and an
-  empty account store. The browser displayed the original three-provider picker
-  and OpenCode setup. A Codex browser fixture exercised its device code screens,
-  the first reply, history after reload, and a follow-up in the same conversation.
+- A fresh Windows checkout installed the locked dependencies, fetched and
+  verified the pinned source, built the browser UI, and passed all 15 app tests.
+  The Docker app started with an empty account store and advertised Codex,
+  Claude Code, and OpenCode. The browser displayed the original provider picker
+  and OpenCode setup. A Codex browser fixture covered device code screens,
+  history after reload, and a follow-up in the same conversation.
 - Docker-backed Codex completed device authorization and returned a real reply.
   Reloading the browser restored the conversation, and Codex answered a
   follow-up that depended on the previous reply. A separate live stop check
   showed the runner acknowledge the stop and left the completed replies in
-  history.
-- Docker-backed Claude reached its official sign-in handoff. OpenCode saved,
-  deduplicated and removed a synthetic Go key through the local account service.
-  The Claude account completion and live model replies for Claude and OpenCode
-  are still pending.
+  history. After a clean host restart, the pinned runner refused to resume its
+  old native session. The standalone app preserved the transcript and offered
+  **Start linked conversation**. An explicitly linked new session returned a
+  live reply through a distinct native thread.
+- Docker-backed Claude Code reached its official sign-in handoff. Completing
+  that provider sign-in and verifying a live reply remain open.
+- Docker-backed OpenCode returned a live reply through the same chat using a
+  saved Go key with Models-only permissions and a model allowed under the
+  workspace privacy policy.
 - Automated contract tests exercised each provider through a local runner API
   fixture, including exact resume, stop confirmation, acknowledgement recovery,
   and explicit slash-command admission. No real provider model generated those
   replies.
 - The Docker-free Codex option passed in Ubuntu WSL with Codex 0.177.4. The
   sandbox refused a synthetic file read, and the app read the model catalog
-  and reached the official device sign-in handoff without connecting an
-  account. On Windows this option runs under WSL.
+  and reached the official device sign-in handoff. The chat and provider
+  settings also loaded for an unprivileged user without Docker access. On
+  Windows this option runs under WSL.
 
 ## Remaining acceptance
 
-Live Claude and OpenCode chat, a Docker-free Codex reply, and broader recovery
-with live containers remain open. Provider command coverage is limited to the
+Live Claude Code chat, a Docker-free Codex reply, and recovery during an
+in-flight turn remain open. Provider command coverage is limited to the
 verified paths above. Workflow authoring remains in Laomedo.
 
-The [runner API](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
-and [application assistant](https://github.com/amadou-6e/specs/blob/1de8cc406f794b9c728850101e8cf02a26692f10/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
+The [runner API](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
+and [application assistant](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
 are reference contracts for the original Laomedo behavior. This extraction
 does not modify those contracts. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
 
 ## Source and distribution
 
-The original code and documentation in Agent and Runners are available under
-the [MIT License](../LICENSE). The build fetches the pinned Laomedo code and
-installs provider tools locally. Those components keep their own terms.
+The [MIT License](../LICENSE) covers the original Agent and Runners code and
+documentation and the Laomedo source selected from the pinned revision. The
+owner of Laomedo confirmed these terms for the selected source. Keep the
+copyright and permission notice when reusing the code.
 
-Permission to redistribute the pinned Laomedo sources and bundled runner
-images remains a separate release decision. The owner confirmed the applicable
+The build installs dependencies and provider tools under their respective
+terms. The current distribution uses local builds and installs. The owner
+confirmed the applicable
 [Claude Code product terms](https://code.claude.com/docs/en/legal-and-compliance#can-customers-offer-claude-code-in-their-products)
 for the current distribution plan. The Docker recipe installs the official
 Claude Code binary, and each user connects their own provider account.
