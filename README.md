@@ -1,10 +1,11 @@
 # Agent and Runners
 
-Agent and Runners is extracting Laomedo's existing chat and provider Settings
-into an independently runnable app. One browser UI will serve the native
-and Docker-backed providers.
+Agent and Runners runs Laomedo's existing chat and provider settings in a
+standalone browser app. Use Codex, Claude Code, and OpenCode through Docker, or
+use the Docker-free Codex option on a compatible Linux or WSL host.
 
-The [Agent and Runners report](docs/agent-and-runners.md) records the source
-revision, dependency boundary, and runner and UI checks completed so far.
-[Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1) tracks the
-standalone baseline.
+Start with the [app setup and preview](app/README.md). The build obtains the
+original UI and runner files from the pinned public Laomedo revision. The
+[Agent and Runners report](docs/agent-and-runners.md) records verification and
+remaining live acceptance. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
+tracks the standalone baseline.

@@ -1,0 +1,8 @@
+/app/_runner/
+/app/frontend/
+/app/docker/
+/app/dist/
+/app/node_modules/
+/app/.venv*/
+/app/fixture-preview/
+__pycache__/
