@@ -185,10 +185,17 @@ class DockerRunner:
                         and code.isidentifier()
                         and len(code) < 100
                     ):
+                        if code in {
+                            "request_identity_conflict",
+                            "resume_attempt_not_found",
+                            "resume_journal_unavailable",
+                            "runner_runtime_unknown",
+                        }:
+                            raise ValueError(code) from None
                         raise refusal(code) from None
                 except (json.JSONDecodeError, AttributeError):
                     pass
-            raise refusal("assistant_runner_unavailable") from None
+            raise ValueError("assistant_runner_unavailable") from None
         except (URLError, OSError, RemoteDisconnected):
             raise ValueError("assistant_dispatch_unknown") from None
 

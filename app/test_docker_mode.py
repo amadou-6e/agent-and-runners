@@ -113,6 +113,9 @@ class RunnerFixture(BaseHTTPRequestHandler):
         if data["task"] == "Lose acknowledgement":
             self.close_connection = True
             return
+        if data["task"] == "Journal read failed after reservation":
+            self.reply({"error_category": "resume_journal_unavailable"}, 400)
+            return
         self.reply(current)
 
 
@@ -290,6 +293,15 @@ class DockerContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "assistant_dispatch_unknown"):
             self.send(key, "Retry would create a second run")
         self.assertEqual(len(self.endpoint.calls), 1)
+
+    def test_journal_error_after_reservation_is_reconciled_without_redispatch(self):
+        key = self.choose(self.accounts[0])
+        self.send(key, "First message")
+        self.until_finished(key)
+        self.send(key, "Journal read failed after reservation")
+        row = self.until_finished(key)
+        self.assertEqual(row["messages"][-1]["state"], "completed")
+        self.assertEqual(len(self.endpoint.calls), 2)
 
     def test_explicit_slash_command_binds_catalog_and_resume_once(self):
         key = self.choose(self.accounts[0])
