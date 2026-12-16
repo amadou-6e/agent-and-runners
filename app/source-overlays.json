@@ -1,0 +1,259 @@
+{
+  "files": [
+    "frontend/langflow-skill-viewer/ErrorExplanation.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/ActivityTimeline.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/AgentActivity.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/AgentActivityNavigation.ts",
+    "frontend/langflow-skill-viewer/agents/activity/GraphAgents.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/GraphTraces.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/ProviderIcon.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/components.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/conversation.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/jest.config.cjs",
+    "frontend/langflow-skill-viewer/agents/activity/models.ts",
+    "frontend/langflow-skill-viewer/agents/activity/telemetry.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/usage.tsx",
+    "frontend/langflow-skill-viewer/agents/activity/utils.ts",
+    "frontend/langflow-skill-viewer/assistant/AssistantEntry.tsx",
+    "frontend/langflow-skill-viewer/assistant/AssistantPage.tsx",
+    "frontend/langflow-skill-viewer/assistant/ProviderIcon.tsx",
+    "frontend/langflow-skill-viewer/assistant/api.ts",
+    "frontend/langflow-skill-viewer/assistant/assets/claude-mark.svg",
+    "frontend/langflow-skill-viewer/assistant/assets/openai-logo.svg",
+    "frontend/langflow-skill-viewer/assistant/assets/opencode-logo-dark.svg",
+    "frontend/langflow-skill-viewer/assistant/assets/opencode-logo-light.svg",
+    "frontend/langflow-skill-viewer/assistant/commands/NativeActions.tsx",
+    "frontend/langflow-skill-viewer/assistant/commands/NativeCommandMenu.tsx",
+    "frontend/langflow-skill-viewer/assistant/commands/NativeStatus.tsx",
+    "frontend/langflow-skill-viewer/assistant/commands/NativeUsage.tsx",
+    "frontend/langflow-skill-viewer/assistant/commands/OpenCodeUsage.tsx",
+    "frontend/langflow-skill-viewer/assistant/commands/commandPreviews.ts",
+    "frontend/langflow-skill-viewer/assistant/commands/statusFields.ts",
+    "frontend/langflow-skill-viewer/assistant/composer/AccountSelection.tsx",
+    "frontend/langflow-skill-viewer/assistant/composer/Composer.tsx",
+    "frontend/langflow-skill-viewer/assistant/composer/ModelSelection.tsx",
+    "frontend/langflow-skill-viewer/assistant/composer/useModelDiscovery.ts",
+    "frontend/langflow-skill-viewer/assistant/composer/useSavedAccounts.ts",
+    "frontend/langflow-skill-viewer/assistant/conversation/ConversationTitle.tsx",
+    "frontend/langflow-skill-viewer/assistant/conversation/DeleteConversation.tsx",
+    "frontend/langflow-skill-viewer/assistant/conversation/Welcome.tsx",
+    "frontend/langflow-skill-viewer/assistant/conversation/transcript.ts",
+    "frontend/langflow-skill-viewer/assistant/conversation/useConversationExport.ts",
+    "frontend/langflow-skill-viewer/assistant/graphs/GraphActions.tsx",
+    "frontend/langflow-skill-viewer/assistant/graphs/GraphPermissions.tsx",
+    "frontend/langflow-skill-viewer/assistant/history/ConversationHistory.tsx",
+    "frontend/langflow-skill-viewer/assistant/history/useHistoryPagination.ts",
+    "frontend/langflow-skill-viewer/assistant/history/useHistoryWidth.ts",
+    "frontend/langflow-skill-viewer/assistant/messages/CopyAnswer.tsx",
+    "frontend/langflow-skill-viewer/assistant/messages/Message.tsx",
+    "frontend/langflow-skill-viewer/assistant/messages/MessageList.tsx",
+    "frontend/langflow-skill-viewer/assistant/messages/Thinking.css",
+    "frontend/langflow-skill-viewer/assistant/messages/Thinking.tsx",
+    "frontend/langflow-skill-viewer/assistant/messages/ToolCalls.tsx",
+    "frontend/langflow-skill-viewer/assistant/messages/responseTranscript.ts",
+    "frontend/langflow-skill-viewer/assistant/messages/toolCall.ts",
+    "frontend/langflow-skill-viewer/assistant/models.ts",
+    "frontend/langflow-skill-viewer/assistant/sidebar/AssistantSidebar.tsx",
+    "frontend/langflow-skill-viewer/assistant/sidebar/AssistantSidebarToggle.tsx",
+    "frontend/langflow-skill-viewer/assistant/sidebar/sidebarStore.ts",
+    "frontend/langflow-skill-viewer/node-error-catalog.json",
+    "frontend/langflow-skill-viewer/nodeErrors.ts",
+    "frontend/langflow-skill-viewer/providers/ProviderConnections.tsx",
+    "frontend/langflow-skill-viewer/providers/SubscriptionAgents.tsx",
+    "frontend/langflow-skill-viewer/providers/SubscriptionLimits.tsx",
+    "frontend/langflow-skill-viewer/providers/api.ts",
+    "frontend/langflow-skill-viewer/providers/assets/openai-logo.svg",
+    "frontend/langflow-skill-viewer/providers/assets/opencode-logo-dark.svg",
+    "frontend/langflow-skill-viewer/providers/assets/opencode-logo-light.svg",
+    "frontend/langflow-skill-viewer/providers/connections.css",
+    "frontend/langflow-skill-viewer/providers/exports.ts",
+    "frontend/langflow-skill-viewer/providers/providers.css"
+  ],
+  "edits": {
+    "frontend/langflow-skill-viewer/assistant/AssistantPage.tsx": {
+      "sha256": "f0ad587058493f890951802e618b0924bf1c454c68ca7594443ce9ac58f16b5d",
+      "changes": [
+        [
+          662,
+          720,
+          "\n"
+        ],
+        [
+          1827,
+          1881,
+          "  const { userData } = useContext(AuthContext);\n  const owner = userData?.id;\n"
+        ],
+        [
+          35116,
+          35412,
+          ""
+        ],
+        [
+          37124,
+          37124,
+          "                    supportedProviders={userData?.providers}\n"
+        ],
+        [
+          40228,
+          40228,
+          "\n\n\n"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/api.ts": {
+      "sha256": "50ceee6f5cc5e1dee5019cc838ab37acf3a05d41df905d17834ed97dcc279651",
+      "changes": [
+        [
+          0,
+          0,
+          "import { localFetch } from \"../../../shell/transport\";\n"
+        ],
+        [
+          981,
+          1046,
+          "    response = await localFetch(`/api/assistant${path}`, {\n"
+        ],
+        [
+          2811,
+          2811,
+          "\n"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/composer/Composer.tsx": {
+      "sha256": "e703f236ec90f7756c1c67a010d5edb1ba2f5acb05410f136e0abc3fade9dfc1",
+      "changes": [
+        [
+          5049,
+          5104,
+          "mt-1 flex items-center justify-end gap-2 px-1"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/conversation/Welcome.tsx": {
+      "sha256": "db50c383cf0a66a929a489b601c4021f6ecde1a962629f429be8888374643e6d",
+      "changes": [
+        [
+          186,
+          186,
+          "  supportedProviders,\n"
+        ],
+        [
+          274,
+          274,
+          "  supportedProviders?: string[];\n"
+        ],
+        [
+          1449,
+          1570,
+          "        Choose a provider and start a conversation with your connected account.\n"
+        ],
+        [
+          1894,
+          1941,
+          "          ].filter(([id]) => !supportedProviders || supportedProviders.includes(id)).map(([id, name, description]) => (\n"
+        ],
+        [
+          3517,
+          3517,
+          "\n"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/providers/ProviderConnections.tsx": {
+      "sha256": "32858069312b0bd29ab73a479ef77cfea42e13c7bb570842917c4c9997b2f545",
+      "changes": [
+        [
+          53,
+          112,
+          "import { ArrowLeft, MessagesSquare, Plus, RefreshCw } from \"lucide-react\";\n"
+        ],
+        [
+          231,
+          291,
+          "\n"
+        ],
+        [
+          1488,
+          1536,
+          "export default function ProviderConnections({ supportedProviders = [\"codex\", \"claude\", \"opencode\"] }: { supportedProviders?: string[] } = {}) {\n"
+        ],
+        [
+          19860,
+          19991,
+          "      <div><h1 id=\"provider-heading\">Providers</h1><p className=\"gc-muted\">Manage the provider accounts Agent and Runners can use.</p></div>\n"
+        ],
+        [
+          20887,
+          21004,
+          "        {screen === \"failure\" && <MessagesSquare className=\"pc-handoff-logo pc-handoff-settled\" aria-hidden=\"true\" />}\n"
+        ],
+        [
+          21203,
+          21332,
+          "          <MessagesSquare className={`pc-handoff-logo ${screen === \"complete\" ? \"pc-handoff-settled\" : \"\"}`} aria-hidden=\"true\" />\n"
+        ],
+        [
+          21852,
+          22132,
+          "          {rows === undefined ? <p role=\"status\">{error ? \"Could not load providers.\" : \"Loading providers…\"}</p> : rows.length === 0 ? <div className=\"gc-empty\"><h2>No providers connected</h2><p className=\"gc-muted\">Add a provider account to use it in chat.</p></div> : <>\n"
+        ],
+        [
+          23087,
+          23493,
+          "          <div className=\"pc-types\" role=\"group\" aria-label=\"Provider type\">{supportedProviders.map(type => <button type=\"button\" aria-pressed={provider === type} className=\"pc-choice\" key={type} onClick={() => setProvider(type)}><span className=\"pc-choice-logo\" aria-hidden=\"true\">{logo(type)}</span>{type === \"opencode\" ? \"OpenCode\" : type[0].toUpperCase() + type.slice(1)}</button>)}</div>\n"
+        ],
+        [
+          25186,
+          25326,
+          "            <p className=\"gc-muted\">Replace the saved Codex login with this verified account. </p>\n"
+        ],
+        [
+          28090,
+          29266,
+          "          <p className=\"gc-muted\">{selected.method === \"opencode_go_key\" ? \"Your Go key is saved locally. Account identity and access have not been verified; the selected model checks access when you run it.\" : ready ? \"Agent and Runners uses this account when you select it in chat.\" : needsSignIn ? \"Sign in again to restore access for this account.\" : \"We cannot check this connection right now. Refresh to check again.\"}</p>\n          <div className=\"gc-footer\"><p className=\"gc-muted\">Removing this connection stops Agent and Runners access.</p><div className=\"pc-connection-actions\">{selected.lifecycle === \"connected\" && <Button ignoreTitleCase variant={needsSignIn && selected.method !== \"opencode_go_key\" ? \"default\" : \"outline\"} disabled={controlsBusy} onClick={() => selected.provider === \"opencode\" ? setScreen(\"method\") : void signIn()}>{selected.provider === \"opencode\" ? \"Add another Go key\" : \"Sign in again\"}</Button>}<Button ignoreTitleCase variant=\"outline\" disabled={controlsBusy} onClick={() => selected.lifecycle === \"connected\" ? void prepareDisconnect() : setScreen(\"removing\")}>{selected.lifecycle === \"connected\" ? \"Disconnect\" : \"View cleanup\"}</Button></div></div>\n"
+        ],
+        [
+          29606,
+          29747,
+          "          <p className=\"gc-muted\">This removes this connection from Agent and Runners. Your provider account and other connections stay unchanged.</p>\n"
+        ],
+        [
+          30666,
+          30744,
+          "          <p role=\"status\">This connection has been removed from Agent and Runners.</p>\n"
+        ],
+        [
+          33134,
+          33134,
+          "\n\n"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/providers/api.ts": {
+      "sha256": "7ead1724ebaa8222b91f972218add8721f8fa17a8d37a552ec4ec5c8b303c2c1",
+      "changes": [
+        [
+          0,
+          0,
+          "import { localFetch } from \"../../../shell/transport\";\n"
+        ],
+        [
+          1028,
+          1083,
+          "const prefix = \"/api/providers\";\n"
+        ],
+        [
+          1803,
+          1851,
+          "  const response = await localFetch(prefix + path, {\n"
+        ],
+        [
+          9865,
+          9865,
+          "\n"
+        ]
+      ]
+    }
+  }
+}

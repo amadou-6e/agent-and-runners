@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* The chat and settings roles from Langflow's pinned v1.12.3 theme. */
+  :root {
+    color-scheme: light;
+    --radius: 0.5rem;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 0 0% 44%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 240 4% 16%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --control: 240 6% 57%;
+    --ring: 0 0% 0%;
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 0 0% 0%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 240 4% 16%;
+    --secondary-hover: 240 6% 90%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --placeholder-foreground: 240 5% 40%;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --background: 240 6% 10%;
+    --foreground: 0 0% 100%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 65%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
+    --primary-hover: 240 6% 90%;
+    --border: 240 5% 26%;
+    --input: 240 5% 34%;
+    --control: 240 5% 49%;
+    --ring: 0 0% 100%;
+    --card: 240 6% 10%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 0 0% 100%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 100%;
+    --secondary: 0 0% 0%;
+    --secondary-foreground: 240 6% 90%;
+    --secondary-hover: 240 4% 16%;
+    --destructive: 0 84% 60%;
+    --placeholder-foreground: 240 4% 63%;
+  }
+
+  * { border-color: hsl(var(--border)); }
+
+  body {
+    overflow: hidden;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: hsl(var(--muted)); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--placeholder-foreground)); }
