@@ -7,7 +7,7 @@ use the Docker-free Codex option on a compatible Linux or WSL host.
 Start with the [app setup and preview](app/README.md). The build obtains the
 original UI and runner files from the pinned public Laomedo revision. The
 [Agent and Runners report](docs/agent-and-runners.md) records verification and
-remaining live acceptance. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
+current limits. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
 
 ## License

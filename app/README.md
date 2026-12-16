@@ -28,21 +28,46 @@ Fixture sign-in and replies are synthetic.
 
 ## Docker
 
-From this directory with Docker running, Git available, and a private state
-directory outside the source checkout:
+From this directory with Docker running and Git available, install the host
+dependencies. They include the protocol package used by Claude Code's local
+telemetry receiver.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-docker.txt
-.\.venv\Scripts\python.exe -B standalone.py --docker --state "$env:LOCALAPPDATA\AgentAndRunners"
 ```
 
-On Linux, use the same build steps, then start Docker mode with:
+On Linux:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-docker.txt
 mkdir -p "$HOME/.local/state"
+```
+
+For Claude Code, start the independent lease supervisor in a separate terminal
+before starting the app. Run it from `app/` and leave it running while using
+Claude Code. It supervises cleanup of the exact containers owned by the runner
+and uses the `provider-leases` subdirectory of the app's private state directory.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\_runner\src).Path
+.\.venv\Scripts\python.exe -B -m laomedo.host.leases.service_cli serve --state "$env:LOCALAPPDATA\AgentAndRunners\provider-leases"
+```
+
+```sh
+PYTHONPATH="$PWD/_runner/src" .venv/bin/python -B -m laomedo.host.leases.service_cli serve \
+  --state "$HOME/.local/state/agent-and-runners/provider-leases"
+```
+
+Start the app from `app/` in another terminal. If you choose a different state
+directory, update both paths and keep the supervisor under `provider-leases`.
+
+```powershell
+.\.venv\Scripts\python.exe -B standalone.py --docker --state "$env:LOCALAPPDATA\AgentAndRunners"
+```
+
+```sh
 .venv/bin/python -B standalone.py --docker --state "$HOME/.local/state/agent-and-runners"
 ```
 

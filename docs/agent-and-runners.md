@@ -47,8 +47,9 @@ installed CLI on Linux or WSL. See the [app setup](../app/README.md).
   old native session. The standalone app preserved the transcript and offered
   **Start linked conversation**. An explicitly linked new session returned a
   live reply through a distinct native thread.
-- Docker-backed Claude Code reached its official sign-in handoff. Completing
-  that provider sign-in and verifying a live reply remain open.
+- Docker-backed Claude Code completed its official sign-in. With the
+  independent lease supervisor and local telemetry receiver ready, the
+  shared chat loaded the saved account's models and returned a live reply.
 - Docker-backed OpenCode returned a live reply through the same chat using a
   saved Go key with Models-only permissions and a model allowed under the
   workspace privacy policy.
@@ -58,15 +59,14 @@ installed CLI on Linux or WSL. See the [app setup](../app/README.md).
   replies.
 - The Docker-free Codex option passed in Ubuntu WSL with Codex 0.177.4. The
   sandbox refused a synthetic file read, and the app read the model catalog
-  and reached the official device sign-in handoff. The chat and provider
-  settings also loaded for an unprivileged user without Docker access. On
-  Windows this option runs under WSL.
+  and completed the official device sign-in. The shared chat returned a live
+  Codex reply. The chat and provider settings also loaded for an unprivileged
+  user without Docker access. On Windows this option runs under WSL.
 
 ## Remaining acceptance
 
-Live Claude Code chat, a Docker-free Codex reply, and recovery during an
-in-flight turn remain open. Provider command coverage is limited to the
-verified paths above. Workflow authoring remains in Laomedo.
+Recovery during an in-flight turn remains unverified. Provider command coverage
+is limited to the verified paths above. Workflow authoring remains in Laomedo.
 
 The [runner API](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
 and [application assistant](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
