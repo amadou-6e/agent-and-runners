@@ -42,7 +42,7 @@ On Linux:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-docker.txt
-mkdir -p "$HOME/.local/state"
+install -d -m 700 "$HOME/.local/state/agent-and-runners"
 ```
 
 For Claude Code, start the independent lease supervisor in a separate terminal
@@ -61,7 +61,8 @@ PYTHONPATH="$PWD/_runner/src" .venv/bin/python -B -m laomedo.host.leases.service
 ```
 
 Start the app from `app/` in another terminal. If you choose a different state
-directory, update both paths and keep the supervisor under `provider-leases`.
+directory, create it with owner-only access, update both paths, and keep the
+supervisor under `provider-leases`.
 
 ```powershell
 .\.venv\Scripts\python.exe -B standalone.py --docker --state "$env:LOCALAPPDATA\AgentAndRunners"
