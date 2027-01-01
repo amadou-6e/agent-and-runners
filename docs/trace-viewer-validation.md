@@ -27,3 +27,43 @@ returned `available: false`, `host: web`, `tools: []`. Simple Browser can displa
 preview but supplies no direct inspection tools. No external browser substitution
 is assumed. Automated checks and builds will be recorded separately from real
 workflow results. Final owner inspection and validation are required before merge.
+
+## Checked source and results
+
+Source revision `ab1406835241dfa303fc391cf25bfe3348f04bda`, Windows, Node
+24.22.1, Python 3.12 from the existing Orbit venv, React 18.3.1 and Vite 6.4.6.
+No provider credentials were copied and no model-backed runner job was launched.
+
+| Check | Result and boundary |
+| --- | --- |
+| Pinned-source generation | All 500 selected files staged successfully with the archive digest and original-file SHA256 guards |
+| App build, library build and declarations | Pass; Vite reports upstream module-directive/comment warnings and a large shared chunk. Runtime performance has not been measured |
+| Trace checks | 13 pass, covering schema failures, identity/capture preservation, unknown values, open intervals, actual pinned-projector outputs, SSR and independent strict TypeScript consumption |
+| Backend regression checks | 15 existing tests pass; plain system Python lacked Pydantic, so the existing Orbit venv supplied the dependencies |
+| Distribution contents | Confirmed JS, CSS, adjacent declaration entry, `types/`, package metadata, MIT license and source notice after the completed build |
+| Claude source review | Initial review of `c0f46d95` requested one P1 and three P2 corrections. Focused recheck at `ab140683` approved source: all four closed, no new P0/P1/P2. This was static review, not independent test execution |
+| Integrated preview | VS Code fetched `trace.html` and its built assets successfully at 11:49 local time on 2027-01-01. The command timed out; no current screenshot or interactive workflow evidence was obtained. This was an earlier build, not final visual validation |
+
+The projector inputs are explicitly synthetic unit receipts processed by the
+real pinned projectors. They establish wire compatibility, not live provider
+capture or UI acceptance. The initial reviewer request failed with native
+ECONNRESET/ECONNREFUSED and no verdict; the transcript was inspected before the
+unfinished attempt was explicitly abandoned. The same reviewer session then
+completed the substantive review and recheck.
+
+## Story-by-story outstanding evidence
+
+All six browser stories above remain **unverified in the real interactive
+workflow**. Parser, projection and type tests support them but do not replace
+clicking, scope/search interactions, actual downloads/reimports, provider traces,
+expired-session recovery or light/dark plain-host inspection. Claude's visual
+verdict is **INCOMPLETE**. Owner validation has not occurred; the PR is a draft
+and no UI merge is authorized by these results.
+
+Standalone live polling stops after a visible load error and offers manual
+Refresh; it does not promise automatic recovery. Other nonblocking source-review
+observations remain: an explicit null `diagnostics` value is not admitted (the
+three current projectors emit arrays); after a successful manual trace refresh,
+later background poll warnings can remain hidden until the next successful
+page, although the displayed snapshot time stays accurate. Separate-consumer
+test directories are retained for diagnosis rather than automatically removed.

@@ -5,6 +5,7 @@ It is optional and collapsed initially. It uses the retained activity for that
 exact conversation/attempt, never starts a run, and reuses the chat's polling.
 **Standalone inspector** opens the same attempt at `/traces?conversation=…&attempt=…`.
 The app's Traces navigation opens an offline artifact importer.
+Standalone live polling stops on a visible load error; use Refresh to retry.
 
 The implementation reuses Laomedo's timeline, explicit conversation hierarchy,
 message/tool records, scoped token/cost charts, fuzzy searches and evidence
