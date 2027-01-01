@@ -826,13 +826,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in {
             "/",
             "/assistant",
+            "/traces",
+            "/trace.html",
             "/settings/providers",
             "/login",
         } or path.startswith("/assets/"):
             if self.command != "GET":
                 return self.fail("provider_request_refused", 405)
             file = (
-                DIST / (path[1:] if path.startswith("/assets/") else "index.html")
+                DIST / (path[1:] if path.startswith("/assets/") or path == "/trace.html" else "index.html")
             ).resolve()
             if not file.is_relative_to(DIST.resolve()) or not file.is_file():
                 return self.fail("provider_connection_unavailable", 404)

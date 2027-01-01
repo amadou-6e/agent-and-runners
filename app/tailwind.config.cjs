@@ -1,7 +1,7 @@
 const { fontFamily } = require("tailwindcss/defaultTheme");
 
 module.exports = {
-  content: ["./index.html", "./shell/**/*.{tsx,ts}", "./frontend/**/*.tsx"],
+  content: ["./index.html", "./shell/**/*.{tsx,ts}", "./traces/**/*.{tsx,ts}", "./frontend/**/*.tsx"],
   darkMode: "class",
   theme: {
     extend: {
@@ -11,6 +11,7 @@ module.exports = {
         "popover-foreground", "accent", "accent-foreground", "secondary",
         "secondary-foreground", "destructive", "destructive-foreground", "control",
         "primary-hover", "secondary-hover", "placeholder-foreground",
+        "accent-emerald", "accent-emerald-foreground", "error-background", "error-foreground",
       ].map(name => [name, `hsl(var(--${name}) / <alpha-value>)`])),
       borderRadius: { sm: "calc(var(--radius) - 4px)", md: "calc(var(--radius) - 2px)", lg: "var(--radius)" },
       fontFamily: { sans: ["Inter Variable", ...fontFamily.sans], mono: ["JetBrains Mono Variable", ...fontFamily.mono] },

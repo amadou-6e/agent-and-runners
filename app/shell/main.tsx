@@ -9,6 +9,8 @@ import { localFetch } from "./transport";
 import "@fontsource-variable/inter/standard.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./theme.css";
+import "../traces/styles.css";
+import { TraceRoute } from "../traces/TraceRoute";
 
 const headerAction = "flex h-8 items-center gap-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-primary";
 
@@ -23,6 +25,7 @@ function AppHeader({ fixture }: { fixture: boolean }) {
         <NavLink to="/assistant" className={`${headerAction} px-2`}>
           <MessageSquare size={16} aria-hidden="true" /> Assistant
         </NavLink>
+        <NavLink to="/traces" className={`${headerAction} px-2`}>Traces</NavLink>
         <a href="https://github.com/amadou-6e/agent-and-runners" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
           <Github size={16} aria-hidden="true" />
         </a>
@@ -85,6 +88,7 @@ function Shell() {
         <div className="min-h-0 flex-1">
           <Routes>
             <Route path="/assistant" element={<AssistantPage />} />
+            <Route path="/traces" element={<TraceRoute />} />
             <Route path="/settings/providers" element={<ProviderSettings providers={owner.providers} />} />
             <Route path="*" element={<Navigate to="/assistant" replace />} />
           </Routes>

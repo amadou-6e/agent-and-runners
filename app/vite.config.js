@@ -16,7 +16,9 @@ export default defineConfig({
       "@/components/laomedoProviders": local(source + "providers"),
       "@/components/laomedoErrors": local(source),
       "@/modals/graphAgents": local(source + "agents/activity"),
+      "@agent-run-trace/chat": local("./traces/ChatTrace.tsx"),
     },
   },
   css: { postcss: { plugins: [tailwindcss()] } },
+  build: { rollupOptions: { input: { app: local("./index.html"), trace: local("./trace.html") } } },
 });
