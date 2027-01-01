@@ -140,3 +140,19 @@ outside the published Git tree.
 - [codex_backend.py](codex_backend.py) implements the Docker-free text-chat
   path. [test_docker_mode.py](test_docker_mode.py) shows the host and runner
   interaction with synthetic provider data.
+
+
+## Windows workspace persistence
+
+On Windows with system long paths disabled, the app keeps atomic receipt and
+snapshot staging names short. Workspace hashing, verified copying and owned-tree
+cleanup use extended-length paths only for internal filesystem operations; paths
+passed to Docker, Git and browser APIs retain their normal form. Link/reparse,
+hash, protected-mount and cleanup ownership checks remain enabled.
+
+This addresses the inspected profile's receipt and nested-workspace save failures.
+It is not a promise that every upstream component or external tool supports an
+arbitrarily deep state directory. A longer profile path or deeply nested selected
+skill can still hit a limit in another component; such failures must remain
+visible and must not be treated as permission to replay a turn. Native API checks
+are separate from the required integrated-browser story tests and owner validation.
