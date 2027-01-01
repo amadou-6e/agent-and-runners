@@ -10,6 +10,13 @@ original UI and runner files from the pinned public Laomedo revision. The
 current limits. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
 
+## Agent trace artifacts
+
+The chat's optional trace inspector and the standalone embeddable viewer share
+Laomedo's retained activity UI. See [agent traces](docs/agent-traces.md) for build,
+embedding and artifact contracts, and the [validation record](docs/trace-viewer-validation.md)
+for current evidence and remaining browser checks.
+
 ## License
 
 The [MIT License](LICENSE) covers the original Agent and Runners code and

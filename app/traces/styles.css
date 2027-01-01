@@ -1,0 +1,64 @@
+/* No body/reset rules: embedding must not change its host's page layout. */
+.agent-trace-viewer {
+  --radius: 0.5rem;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 12%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 0 0% 44%;
+  --border: 240 6% 90%;
+  --ring: 0 0% 12%;
+  --primary: 0 0% 12%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 0 0% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 12%;
+  --accent-emerald: 150 35% 93%;
+  --accent-emerald-foreground: 153 38% 30%;
+  --error-background: 0 55% 96%;
+  --error-foreground: 0 54% 40%;
+  color: hsl(var(--foreground, 0 0% 12%));
+  background: hsl(var(--background, 0 0% 100%));
+  font-family: inherit;
+  line-height: 1.5;
+}
+.dark .agent-trace-viewer {
+  --background: 240 6% 10%;
+  --foreground: 0 0% 96%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 5% 65%;
+  --border: 240 5% 26%;
+  --ring: 0 0% 96%;
+  --primary: 0 0% 96%;
+  --primary-foreground: 0 0% 10%;
+  --accent: 240 4% 16%;
+  --accent-foreground: 0 0% 96%;
+  --popover: 240 6% 10%;
+  --popover-foreground: 0 0% 96%;
+  --accent-emerald: 150 20% 17%;
+  --accent-emerald-foreground: 150 33% 73%;
+  --error-background: 0 25% 19%;
+  --error-foreground: 0 55% 76%;
+}
+.agent-trace-viewer *, .agent-trace-viewer *::before, .agent-trace-viewer *::after {
+  box-sizing: border-box;
+  border: 0 solid hsl(var(--border));
+}
+:where(.agent-trace-viewer button, .agent-trace-viewer input, .agent-trace-viewer select) {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+}
+.agent-trace-viewer button { cursor: pointer; }
+.agent-trace-viewer button:disabled { cursor: default; }
+:where(.agent-trace-viewer h1, .agent-trace-viewer h2, .agent-trace-viewer h3, .agent-trace-viewer p, .agent-trace-viewer figure, .agent-trace-viewer pre) { margin: 0; }
+:where(.agent-trace-viewer button) { padding: 0; border: 0 solid hsl(var(--border)); }
+:where(.agent-trace-viewer a) { color: inherit; }
+:where(.agent-trace-viewer svg) { display: block; }
+.agent-trace-viewer :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.agent-trace-viewer pre { max-width: 100%; }
+.agent-trace-viewer summary { list-style-position: inside; }
+@tailwind utilities;
+@media (prefers-reduced-motion: reduce) {
+  .agent-trace-viewer * { animation: none !important; transition: none !important; }
+}

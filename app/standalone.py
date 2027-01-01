@@ -19,6 +19,7 @@ from uuid import UUID, uuid4
 from local_provider import ProviderAccount, PENDING, new_env
 from codex_backend import completed_turn
 from docker_runner import ResumeRejected, RunnerRefused
+from embedding import frame_ancestor_policy, local_frame_origin
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -712,7 +713,23 @@ class Chat:
 
 
 class StandaloneServer(ThreadingHTTPServer):
-    def __init__(self, state, fixture, port, *, docker=False):
+    def __init__(self, state, fixture, port, *, docker=False, frame_ancestor=None, allow_vscode_webview=False):
+        """Bind a local chat host with optional exact editor framing.
+
+        Args:
+            state: Private app-owned data directory.
+            fixture: Whether to use explicitly synthetic provider behavior.
+            port: Loopback port, or zero to choose an available port.
+            docker: Whether to use the real isolated Docker provider controllers.
+            frame_ancestor: Explicit local editor origin, or None to forbid framing.
+            allow_vscode_webview: Explicit opt-in for nested VS Code CDN frames.
+
+        Raises:
+            ValueError: If the embedding origin is not an exact loopback origin.
+            OSError: If the listener or private state cannot be opened.
+        """
+        self.frame_ancestor = local_frame_origin(frame_ancestor) if frame_ancestor is not None else None
+        self.frame_policy = frame_ancestor_policy(self.frame_ancestor, allow_vscode_webview)
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host}"
@@ -798,6 +815,14 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def reply(self, body, content_type, status=200):
+        """Write bytes with cache, content and explicit embedding policy headers.
+
+        Args:
+            body: Serialized response bytes.
+            content_type: MIME type of those bytes.
+            status: HTTP status code. Client disconnects are tolerated.
+        """
+        frame_ancestors = self.server.frame_policy
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -805,7 +830,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'",
+            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+            + f"frame-ancestors {frame_ancestors}; form-action 'none'",
         )
         self.end_headers()
         try:
@@ -826,13 +852,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in {
             "/",
             "/assistant",
+            "/traces",
+            "/trace.html",
             "/settings/providers",
             "/login",
         } or path.startswith("/assets/"):
             if self.command != "GET":
                 return self.fail("provider_request_refused", 405)
             file = (
-                DIST / (path[1:] if path.startswith("/assets/") else "index.html")
+                DIST / (path[1:] if path.startswith("/assets/") or path == "/trace.html" else "index.html")
             ).resolve()
             if not file.is_relative_to(DIST.resolve()) or not file.is_file():
                 return self.fail("provider_connection_unavailable", 404)
@@ -894,13 +922,22 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    """Parse launch options and serve the local app until interrupted.
+
+    Provider state remains private and mode-bound; optional framing changes only
+    the exact allowed browser ancestor, never API authentication or origin checks.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     mode_flags = parser.add_mutually_exclusive_group()
     mode_flags.add_argument("--fixture", action="store_true")
     mode_flags.add_argument("--docker", action="store_true")
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--frame-ancestor", type=local_frame_origin, help="Exact loopback HTTP editor origin allowed to embed this app; default refuses all framing")
+    parser.add_argument("--allow-vscode-webview", action="store_true", help="Also admit HTTPS vscode-cdn.net subdomains used by nested VS Code webviews; requires --frame-ancestor")
     args = parser.parse_args()
+    if args.allow_vscode_webview and not args.frame_ancestor:
+        parser.error("--allow-vscode-webview requires --frame-ancestor")
     if not (DIST / "index.html").is_file():
         parser.error("Build the standalone UI before launching.")
     if not args.state.parent.is_dir():
@@ -914,7 +951,7 @@ def main():
         parser.error("Fixture mode needs an empty state directory on first launch.")
     marker.write_text(mode, encoding="utf-8")
     with StandaloneServer(
-        args.state.resolve(), args.fixture, args.port, docker=args.docker
+        args.state.resolve(), args.fixture, args.port, docker=args.docker, frame_ancestor=args.frame_ancestor, allow_vscode_webview=args.allow_vscode_webview
     ) as server:
         print(f"{server.origin}/#{server.token}", flush=True)
         try:

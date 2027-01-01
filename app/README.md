@@ -28,6 +28,31 @@ Fixture sign-in and replies are synthetic.
 
 ## Docker
 
+For the full chat-and-traces workflow, launch the app server below and open its
+printed access link at `/assistant` (preserving the URL fragment). `trace.html`
+is only the independent file importer. Connect a provider in Settings, send a
+message, then use **Inspect trace** below the response. The timeline includes
+explicitly captured subagent conversations and their turns.
+
+When embedding the chat in Orbit's integrated browser, add
+`--frame-ancestor http://127.0.0.1:EDITOR_PORT --allow-vscode-webview` to the
+launch command, using Orbit's retained VS Code server port. Simple Browser's
+ancestor chain also includes a VS Code CDN webview. The second option explicitly
+admits `https://*.vscode-cdn.net` alongside the exact local origin; pages on that
+domain family can therefore frame the app too. It does not grant API access or
+relax bearer/Host/write-Origin checks. Both options are opt-in and framing stays
+forbidden by default. Do not use the app port as the editor port.
+
+Simple Browser blocks popups. Provider sign-in screens include a selectable,
+copyable address: paste it into your browser to finish the provider's own login,
+then return here. Claude's completion-code input is available without requiring
+a successful popup. No browser sandbox or native permission is changed.
+
+For Codex native subagents set `LAOMEDO_RUNNER_MULTI_AGENT=1`
+in the app process environment. `LAOMEDO_RUNNER_OTEL=1` enables the optional
+runtime telemetry capture. These flags enable capture/capabilities; they do not
+start an agent or create a synthetic chat.
+
 From this directory with Docker running and Git available, install the host
 dependencies. They include the protocol package used by Claude Code's local
 telemetry receiver.
@@ -115,3 +140,19 @@ outside the published Git tree.
 - [codex_backend.py](codex_backend.py) implements the Docker-free text-chat
   path. [test_docker_mode.py](test_docker_mode.py) shows the host and runner
   interaction with synthetic provider data.
+
+
+## Windows workspace persistence
+
+On Windows with system long paths disabled, the app keeps atomic receipt and
+snapshot staging names short. Workspace hashing, verified copying and owned-tree
+cleanup use extended-length paths only for internal filesystem operations; paths
+passed to Docker, Git and browser APIs retain their normal form. Link/reparse,
+hash, protected-mount and cleanup ownership checks remain enabled.
+
+This addresses the inspected profile's receipt and nested-workspace save failures.
+It is not a promise that every upstream component or external tool supports an
+arbitrarily deep state directory. A longer profile path or deeply nested selected
+skill can still hit a limit in another component; such failures must remain
+visible and must not be treated as permission to replay a turn. Native API checks
+are separate from the required integrated-browser story tests and owner validation.

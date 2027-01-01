@@ -164,64 +164,189 @@
       "sha256": "32858069312b0bd29ab73a479ef77cfea42e13c7bb570842917c4c9997b2f545",
       "changes": [
         [
-          53,
-          112,
-          "import { ArrowLeft, MessagesSquare, Plus, RefreshCw } from \"lucide-react\";\n"
+          62,
+          62,
+          "BrowserAddress } from \"@agent-run-trace/browser-address\";\nimport { "
+        ],
+        [
+          71,
+          71,
+          ", MessagesSquare"
         ],
         [
           231,
-          291,
-          "\n"
+          290,
+          ""
         ],
         [
-          1488,
-          1536,
-          "export default function ProviderConnections({ supportedProviders = [\"codex\", \"claude\", \"opencode\"] }: { supportedProviders?: string[] } = {}) {\n"
+          1532,
+          1532,
+          "{ supportedProviders = [\"codex\", \"claude\", \"opencode\"] }: { supportedProviders?: string[] } = {}"
         ],
         [
-          19860,
-          19991,
-          "      <div><h1 id=\"provider-heading\">Providers</h1><p className=\"gc-muted\">Manage the provider accounts Agent and Runners can use.</p></div>\n"
+          19964,
+          19965,
+          "Agent "
         ],
         [
-          20887,
-          21004,
-          "        {screen === \"failure\" && <MessagesSquare className=\"pc-handoff-logo pc-handoff-settled\" aria-hidden=\"true\" />}\n"
+          19966,
+          19968,
+          "nd Runn"
         ],
         [
-          21203,
-          21332,
-          "          <MessagesSquare className={`pc-handoff-logo ${screen === \"complete\" ? \"pc-handoff-settled\" : \"\"}`} aria-hidden=\"true\" />\n"
+          19969,
+          19971,
+          "rs"
         ],
         [
-          21852,
-          22132,
-          "          {rows === undefined ? <p role=\"status\">{error ? \"Could not load providers.\" : \"Loading providers…\"}</p> : rows.length === 0 ? <div className=\"gc-empty\"><h2>No providers connected</h2><p className=\"gc-muted\">Add a provider account to use it in chat.</p></div> : <>\n"
+          20921,
+          20922,
+          "Mess"
         ],
         [
-          23087,
-          23493,
-          "          <div className=\"pc-types\" role=\"group\" aria-label=\"Provider type\">{supportedProviders.map(type => <button type=\"button\" aria-pressed={provider === type} className=\"pc-choice\" key={type} onClick={() => setProvider(type)}><span className=\"pc-choice-logo\" aria-hidden=\"true\">{logo(type)}</span>{type === \"opencode\" ? \"OpenCode\" : type[0].toUpperCase() + type.slice(1)}</button>)}</div>\n"
+          20923,
+          20924,
+          ""
         ],
         [
-          25186,
-          25326,
-          "            <p className=\"gc-muted\">Replace the saved Codex login with this verified account. </p>\n"
+          20925,
+          20933,
+          "esSquare"
         ],
         [
-          28090,
-          29266,
-          "          <p className=\"gc-muted\">{selected.method === \"opencode_go_key\" ? \"Your Go key is saved locally. Account identity and access have not been verified; the selected model checks access when you run it.\" : ready ? \"Agent and Runners uses this account when you select it in chat.\" : needsSignIn ? \"Sign in again to restore access for this account.\" : \"We cannot check this connection right now. Refresh to check again.\"}</p>\n          <div className=\"gc-footer\"><p className=\"gc-muted\">Removing this connection stops Agent and Runners access.</p><div className=\"pc-connection-actions\">{selected.lifecycle === \"connected\" && <Button ignoreTitleCase variant={needsSignIn && selected.method !== \"opencode_go_key\" ? \"default\" : \"outline\"} disabled={controlsBusy} onClick={() => selected.provider === \"opencode\" ? setScreen(\"method\") : void signIn()}>{selected.provider === \"opencode\" ? \"Add another Go key\" : \"Sign in again\"}</Button>}<Button ignoreTitleCase variant=\"outline\" disabled={controlsBusy} onClick={() => selected.lifecycle === \"connected\" ? void prepareDisconnect() : setScreen(\"removing\")}>{selected.lifecycle === \"connected\" ? \"Disconnect\" : \"View cleanup\"}</Button></div></div>\n"
+          21214,
+          21215,
+          "Mess"
         ],
         [
-          29606,
-          29747,
-          "          <p className=\"gc-muted\">This removes this connection from Agent and Runners. Your provider account and other connections stay unchanged.</p>\n"
+          21216,
+          21217,
+          ""
         ],
         [
-          30666,
-          30744,
-          "          <p role=\"status\">This connection has been removed from Agent and Runners.</p>\n"
+          21218,
+          21226,
+          "esSquare"
+        ],
+        [
+          22105,
+          22115,
+          "chat"
+        ],
+        [
+          23164,
+          23167,
+          "supp"
+        ],
+        [
+          23168,
+          23168,
+          "rtedProvi"
+        ],
+        [
+          23170,
+          23195,
+          "rs"
+        ],
+        [
+          23963,
+          23963,
+          ">\n            <BrowserAddress url=\"https://opencode.ai/console\" label=\"OpenCode account page\" /"
+        ],
+        [
+          25280,
+          25321,
+          ""
+        ],
+        [
+          26166,
+          26166,
+          "BrowserAddress url={nativeUrl} />\n              <"
+        ],
+        [
+          26651,
+          26651,
+          "<BrowserAddress url={nativeUrl} />\n              "
+        ],
+        [
+          26849,
+          26850,
+          "nativeUr"
+        ],
+        [
+          26851,
+          26861,
+          ""
+        ],
+        [
+          28310,
+          28311,
+          "Agent "
+        ],
+        [
+          28312,
+          28314,
+          "nd Runn"
+        ],
+        [
+          28315,
+          28317,
+          "rs"
+        ],
+        [
+          28358,
+          28358,
+          "ch"
+        ],
+        [
+          28359,
+          28365,
+          "t"
+        ],
+        [
+          28604,
+          28605,
+          "Agent "
+        ],
+        [
+          28606,
+          28608,
+          "nd Runn"
+        ],
+        [
+          28609,
+          28611,
+          "rs"
+        ],
+        [
+          29674,
+          29675,
+          "Agent "
+        ],
+        [
+          29676,
+          29678,
+          "nd Runn"
+        ],
+        [
+          29679,
+          29681,
+          "rs"
+        ],
+        [
+          30731,
+          30732,
+          "Agent "
+        ],
+        [
+          30733,
+          30735,
+          "nd Runn"
+        ],
+        [
+          30736,
+          30738,
+          "rs"
         ],
         [
           33134,
@@ -252,6 +377,226 @@
           9865,
           9865,
           "\n"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/messages/Message.tsx": {
+      "sha256": "45111b67368539ac3a9a1bfa230001a2ec6fec92166a5111e91bc6b1da10930e",
+      "changes": [
+        [
+          41,
+          41,
+          "t\";\nimport { ChatTrace } from \"@agent-run-trace/cha"
+        ],
+        [
+          2408,
+          2408,
+          "[activityReceivedAt, setActivityReceivedAt] = useState<string>();\n  const [activityError, setActivityError] = useState(\"\");\n  const "
+        ],
+        [
+          2967,
+          2967,
+          "setActivityReceivedAt(new Date().toISOString());\n          setActivityError(\"\");\n          "
+        ],
+        [
+          3036,
+          3036,
+          "\n        if (!controller.signal.aborted) setActivityError(\"Activity refresh failed. Retained trace evidence may be stale; retry after checking your session.\");"
+        ],
+        [
+          6958,
+          6958,
+          "{!nativeControl && <ChatTrace key={`${conversation}:${message.attempt_id}`} conversation={conversation} provider={provider} message={message} page={page} receivedAt={activityReceivedAt} activityError={activityError} />}\n      "
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/agents/activity/models.ts": {
+      "sha256": "fd73fc3fdddaf6811f818f18a66aa465c20103342425553ba6826b3dc8978164",
+      "changes": [
+        [
+          350,
+          350,
+          " | null"
+        ],
+        [
+          425,
+          425,
+          " | null"
+        ],
+        [
+          673,
+          673,
+          "?"
+        ],
+        [
+          690,
+          690,
+          "?"
+        ],
+        [
+          714,
+          714,
+          "?"
+        ],
+        [
+          722,
+          722,
+          " | null"
+        ],
+        [
+          732,
+          732,
+          "?"
+        ],
+        [
+          1148,
+          1148,
+          " | null"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/agents/activity/conversation.tsx": {
+      "sha256": "be0b765a943b9f71fa2319c1be4b982513aa5c1e3ab90974bd11e47c9384e608",
+      "changes": [
+        [
+          8,
+          8,
+          " useId,"
+        ],
+        [
+          708,
+          708,
+          "  referenceClock,\n"
+        ],
+        [
+          765,
+          765,
+          "  referenceClock?: string;\n"
+        ],
+        [
+          769,
+          769,
+          "\n  const headingId = useId();"
+        ],
+        [
+          1490,
+          1510,
+          "{"
+        ],
+        [
+          1517,
+          1518,
+          "Id}"
+        ],
+        [
+          1594,
+          1614,
+          "{"
+        ],
+        [
+          1621,
+          1622,
+          "Id}"
+        ],
+        [
+          4106,
+          4106,
+          "  referenceClock={referenceClock}\n          "
+        ],
+        [
+          4222,
+          4222,
+          "  referenceClock,\n"
+        ],
+        [
+          4280,
+          4280,
+          "?: string;\n  referenceClock"
+        ],
+        [
+          5086,
+          5086,
+          " ?? referenceClock ?? null"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/models.ts": {
+      "sha256": "f3c657062795a3a8fd2fe3205b56ab131d64bef8811566ede261dc0fc75ff9e0",
+      "changes": [
+        [
+          32,
+          61,
+          "\"../agents/activity/models\""
+        ]
+      ]
+    },
+    "src/laomedo/agents/agents/base/utils.py": {
+      "sha256": "26c12f33377a598d359df48082d22dc12cd0bd77299c0d654276ebd3e52f489f",
+      "changes": [
+        [
+          3648,
+          3715,
+          "    # A receipt basename already contains a UUID. Appending another UUID can\n    # exceed MAX_PATH on Windows even when the destination itself fits.\n    # Keep the unique pending file in the same directory for atomic replacement.\n    pending = path.with_name(\".pending-\" + uuid4().hex)"
+        ]
+      ]
+    },
+    "src/laomedo/agents/agents/base/agent.py": {
+      "sha256": "5bf8fa841c027259ad1f9d110cc1b9f9041092b613331a0cf65a0233910e7ccf",
+      "changes": [
+        [
+          44406,
+          44470,
+          "            # Leave room for .agents/skills under the Windows directory limit.\n            # Keep staging beside post-run so the final rename stays atomic.\n            pending = root / (\".p-\" + uuid4().hex)"
+        ]
+      ]
+    },
+    "src/laomedo/_paths.py": {
+      "sha256": "4b5cc6a786f14ccd5373c5dca47685a7ea3fff2370baf77a4dbbd191f5772f48",
+      "changes": [
+        [
+          91,
+          91,
+          "\nimport os"
+        ],
+        [
+          574,
+          574,
+          "\ndef filesystem_path(path: Path) -> Path:\n    \"\"\"Use Windows extended-length syntax only at internal filesystem boundaries.\n\n    This is no access grant: callers must retain their normal ownership, link and\n    integrity checks. Returned paths are not passed to Docker, Git or browser APIs.\n    Other platforms keep the supplied path unchanged.\n    \"\"\"\n    if os.name != \"nt\":\n        return path\n    text = os.path.abspath(path)\n    if text.startswith(\"\\\\\\\\?\\\\\"):\n        return Path(text)\n    if text.startswith(\"\\\\\\\\\"):\n        return Path(\"\\\\\\\\?\\\\UNC\\\\\" + text[2:])\n    return Path(\"\\\\\\\\?\\\\\" + text)\n\n"
+        ]
+      ]
+    },
+    "src/laomedo/agents/workspaces/utils.py": {
+      "sha256": "ded6aa62a5b1e4fbcdbdf082d0fc18875cabf6445ab0605cd6f812aacc31b470",
+      "changes": [
+        [
+          86,
+          86,
+          "ath\nfrom laomedo._paths import filesystem_p"
+        ],
+        [
+          437,
+          437,
+          "\n    path = filesystem_path(path)"
+        ],
+        [
+          2839,
+          2839,
+          "source, target = filesystem_path(source), filesystem_path(target)\n    "
+        ]
+      ]
+    },
+    "src/laomedo/agents/workspaces/cleanup.py": {
+      "sha256": "3ca09282a8e5e50994fd39a4bd768035e3745540be49e8c5123375972797ade7",
+      "changes": [
+        [
+          136,
+          136,
+          "ath\nfrom laomedo._paths import filesystem_p"
+        ],
+        [
+          352,
+          352,
+          "\n    path, state = filesystem_path(path), filesystem_path(state)"
         ]
       ]
     }

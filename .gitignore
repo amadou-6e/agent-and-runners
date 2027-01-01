@@ -2,6 +2,7 @@
 /app/frontend/
 /app/docker/
 /app/dist/
+/app/dist-traces/
 /app/node_modules/
 /app/.venv*/
 /app/fixture-preview/
