@@ -549,6 +549,56 @@
           "            # Leave room for .agents/skills under the Windows directory limit.\n            # Keep staging beside post-run so the final rename stays atomic.\n            pending = root / (\".p-\" + uuid4().hex)"
         ]
       ]
+    },
+    "src/laomedo/_paths.py": {
+      "sha256": "4b5cc6a786f14ccd5373c5dca47685a7ea3fff2370baf77a4dbbd191f5772f48",
+      "changes": [
+        [
+          91,
+          91,
+          "\nimport os"
+        ],
+        [
+          574,
+          574,
+          "\ndef filesystem_path(path: Path) -> Path:\n    \"\"\"Use Windows extended-length syntax only at internal filesystem boundaries.\n\n    This is no access grant: callers must retain their normal ownership, link and\n    integrity checks. Returned paths are not passed to Docker, Git or browser APIs.\n    Other platforms keep the supplied path unchanged.\n    \"\"\"\n    if os.name != \"nt\":\n        return path\n    text = os.path.abspath(path)\n    if text.startswith(\"\\\\\\\\?\\\\\"):\n        return Path(text)\n    if text.startswith(\"\\\\\\\\\"):\n        return Path(\"\\\\\\\\?\\\\UNC\\\\\" + text[2:])\n    return Path(\"\\\\\\\\?\\\\\" + text)\n\n"
+        ]
+      ]
+    },
+    "src/laomedo/agents/workspaces/utils.py": {
+      "sha256": "ded6aa62a5b1e4fbcdbdf082d0fc18875cabf6445ab0605cd6f812aacc31b470",
+      "changes": [
+        [
+          86,
+          86,
+          "ath\nfrom laomedo._paths import filesystem_p"
+        ],
+        [
+          437,
+          437,
+          "\n    path = filesystem_path(path)"
+        ],
+        [
+          2839,
+          2839,
+          "source, target = filesystem_path(source), filesystem_path(target)\n    "
+        ]
+      ]
+    },
+    "src/laomedo/agents/workspaces/cleanup.py": {
+      "sha256": "3ca09282a8e5e50994fd39a4bd768035e3745540be49e8c5123375972797ade7",
+      "changes": [
+        [
+          136,
+          136,
+          "ath\nfrom laomedo._paths import filesystem_p"
+        ],
+        [
+          352,
+          352,
+          "\n    path, state = filesystem_path(path), filesystem_path(state)"
+        ]
+      ]
     }
   }
 }

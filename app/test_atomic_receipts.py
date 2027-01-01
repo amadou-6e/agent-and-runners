@@ -15,6 +15,9 @@ from laomedo.agents.agents.base.utils import _json
 from laomedo.agents.agents.base.agent import BaseAgent
 from laomedo.agents.errors import RunnerError
 from laomedo.agents.workspaces.utils import _hash_tree
+from laomedo.agents.workspaces.cleanup import remove_owned_tree
+from laomedo.agents.workspaces.skills.errors import WorkspaceSkillError
+from laomedo._paths import filesystem_path
 
 
 class AtomicReceiptTests(unittest.TestCase):
@@ -104,9 +107,38 @@ class AtomicReceiptTests(unittest.TestCase):
             self.assertEqual((root / "post-run" / "answer.txt").read_text(), "ORBIT_OK")
             self.assertTrue((root / "post-run" / ".agents" / "skills").is_dir())
             self.assertFalse(list(root.glob(".p-*")))
+            nested = Path("src/components/button/deeper-module-directory/retained-output.txt")
+            self.assertGreater(len(str(root / "post-run" / nested)), 260)
+            output = filesystem_path(workspace / nested)
+            output.parent.mkdir(parents=True)
+            output.write_text("retained follow-up", encoding="utf-8")
+            digest = BaseAgent._freeze_workspace(agent, root, record)
+            self.assertEqual(digest, _hash_tree(workspace))
+            self.assertEqual(filesystem_path(root / "post-run" / nested).read_text(), "retained follow-up")
+            # A second successful save exercises removal of a deep old snapshot.
+            output.write_text("updated follow-up", encoding="utf-8")
+            BaseAgent._freeze_workspace(agent, root, record)
+            self.assertEqual(filesystem_path(root / "post-run" / nested).read_text(), "updated follow-up")
+            self.assertFalse(list(root.glob(".p-*")))
             sentinel.write_text("changed", encoding="utf-8")
             with self.assertRaisesRegex(RunnerError, "protected_mount_changed"):
                 BaseAgent._freeze_workspace(agent, root, record)
+            remove_owned_tree(root, state)
+
+    def test_deep_cleanup_still_refuses_state_root_and_unrelated_paths(self):
+        """Extended filesystem syntax must preserve the cleanup ownership fence."""
+        with TemporaryDirectory() as temporary:
+            parent = Path(temporary).resolve()
+            state = parent / "state"
+            state.mkdir()
+            unrelated = parent / "unrelated"
+            unrelated.mkdir()
+            marker = unrelated / "keep.txt"
+            marker.write_text("keep", encoding="utf-8")
+            for path in [state, unrelated]:
+                with self.assertRaisesRegex(WorkspaceSkillError, "cleanup_path_outside_run_state"):
+                    remove_owned_tree(path, state)
+            self.assertEqual(marker.read_text(), "keep")
 
 
 if __name__ == "__main__":
