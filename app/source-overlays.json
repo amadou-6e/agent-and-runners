@@ -539,6 +539,16 @@
           "    # A receipt basename already contains a UUID. Appending another UUID can\n    # exceed MAX_PATH on Windows even when the destination itself fits.\n    # Keep the unique pending file in the same directory for atomic replacement.\n    pending = path.with_name(\".pending-\" + uuid4().hex)"
         ]
       ]
+    },
+    "src/laomedo/agents/agents/base/agent.py": {
+      "sha256": "5bf8fa841c027259ad1f9d110cc1b9f9041092b613331a0cf65a0233910e7ccf",
+      "changes": [
+        [
+          44406,
+          44470,
+          "            # Leave room for .agents/skills under the Windows directory limit.\n            # Keep staging beside post-run so the final rename stays atomic.\n            pending = root / (\".p-\" + uuid4().hex)"
+        ]
+      ]
     }
   }
 }

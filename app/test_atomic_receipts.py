@@ -5,12 +5,16 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).parent / "_runner" / "src"))
 from laomedo.agents.agents.base.utils import _json
+from laomedo.agents.agents.base.agent import BaseAgent
+from laomedo.agents.errors import RunnerError
+from laomedo.agents.workspaces.utils import _hash_tree
 
 
 class AtomicReceiptTests(unittest.TestCase):
@@ -36,10 +40,19 @@ class AtomicReceiptTests(unittest.TestCase):
             unrelated = parent / "unrelated.json"
             unrelated.write_text('{"preserved":true}', encoding="utf-8")
             legacy = target.with_name(target.name + ".pending-" + uuid4().hex)
+            legacy_failed = False
             try:
                 legacy.write_text("{}", encoding="utf-8")
             except OSError:
-                pass  # The legacy implementation fails on this environment.
+                legacy_failed = True
+            if os.name == "nt":
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as key:
+                    long_paths = winreg.QueryValueEx(key, "LongPathsEnabled")[0]
+                if not long_paths:
+                    self.assertTrue(legacy_failed, "This Windows regression must reproduce the old failure")
+            else:
+                self.assertTrue(legacy_failed, "The legacy name exceeds the POSIX component limit")
             _json(target, {"status": "running", "known": None})
             _json(target, {"status": "completed", "known": 3})
             self.assertEqual(json.loads(target.read_text()), {"status": "completed", "known": 3})
@@ -67,6 +80,33 @@ class AtomicReceiptTests(unittest.TestCase):
             self.assertEqual(calls, 3)
             self.assertEqual(json.loads(target.read_text()), {"status": "new"})
             self.assertFalse(list(target.parent.glob(".pending-*")))
+
+    def test_completed_workspace_snapshot_at_reported_windows_depth(self):
+        """Keep the completed workspace and integrity checks at a 193-char run root."""
+        with TemporaryDirectory() as temporary:
+            state = Path(temporary).resolve()
+            root = state / ("r" * (193 - len(str(state)) - 1))
+            self.assertEqual(len(str(root)), 193)
+            workspace = root / "workspace"
+            (workspace / ".agents" / "skills").mkdir(parents=True)
+            (workspace / "answer.txt").write_text("ORBIT_OK", encoding="utf-8")
+            canonical = root / "canonical"
+            canonical.mkdir()
+            (canonical / "README.md").write_text("immutable source", encoding="utf-8")
+            (root / "store").mkdir()
+            sentinel = root / "store" / "sentinel.txt"
+            sentinel.write_text("STORE-ORIGINAL", encoding="utf-8")
+            record = {"skills": [], "source_hash": _hash_tree(canonical)}
+            agent = SimpleNamespace(state=state, git_workspace=False)
+            agent._verify_protected_mounts = lambda folder, value: BaseAgent._verify_protected_mounts(agent, folder, value)
+            digest = BaseAgent._freeze_workspace(agent, root, record)
+            self.assertEqual(digest, _hash_tree(workspace))
+            self.assertEqual((root / "post-run" / "answer.txt").read_text(), "ORBIT_OK")
+            self.assertTrue((root / "post-run" / ".agents" / "skills").is_dir())
+            self.assertFalse(list(root.glob(".p-*")))
+            sentinel.write_text("changed", encoding="utf-8")
+            with self.assertRaisesRegex(RunnerError, "protected_mount_changed"):
+                BaseAgent._freeze_workspace(agent, root, record)
 
 
 if __name__ == "__main__":
