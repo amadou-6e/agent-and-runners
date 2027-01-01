@@ -529,6 +529,16 @@
           "\"../agents/activity/models\""
         ]
       ]
+    },
+    "src/laomedo/agents/agents/base/utils.py": {
+      "sha256": "26c12f33377a598d359df48082d22dc12cd0bd77299c0d654276ebd3e52f489f",
+      "changes": [
+        [
+          3648,
+          3715,
+          "    # A receipt basename already contains a UUID. Appending another UUID can\n    # exceed MAX_PATH on Windows even when the destination itself fits.\n    # Keep the unique pending file in the same directory for atomic replacement.\n    pending = path.with_name(\".pending-\" + uuid4().hex)"
+        ]
+      ]
     }
   }
 }
