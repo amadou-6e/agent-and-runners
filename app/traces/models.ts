@@ -9,13 +9,13 @@ const id = z.string().min(1).max(2048);
 const counters = z.record(z.string(), z.number().finite().nonnegative());
 const record = z.record(z.string(), z.unknown());
 const cost: z.ZodType<any> = z.lazy(() => z.object({
-  amount: z.number().finite().nonnegative().nullable(), currency: z.string(),
-  basis: z.string(), catalog_date: z.string(), source: z.string().nullable(),
+  amount: z.number().finite().nonnegative().nullable(), currency: z.literal("USD").optional(),
+  basis: z.string().optional(), catalog_date: z.string().nullable().optional(), source: z.string().nullable().optional(),
   model: z.string().nullable().optional(), reason: z.string().nullable().optional(),
   per_thread: z.record(z.string(), cost).optional(),
 }).passthrough());
 const lane = z.object({
-  id, thread: id.optional(), turn: id.optional(), started: timestamp,
+  id, thread: id.optional(), turn: id.nullable().optional(), started: timestamp,
   ended: timestamp.nullable(), status: z.string().optional(),
   usage: counters.nullable().optional(), cost: cost.optional(),
   item: record.optional(), conflicting_receipts: z.boolean().optional(),
@@ -34,10 +34,10 @@ const detail = z.object({
     threads: z.array(z.object({id, parent: z.string().nullable(), title: z.string().optional()}).passthrough()).max(10000),
     usage: counters.nullable(), usage_by_thread: z.record(z.string(), counters.nullable()).optional(),
     usage_points: z.array(z.object({
-      at: timestamp, thread: id, turn: id.optional(),
+      at: timestamp, thread: id, turn: id.nullable().optional(),
       usage: counters, cost, turn_usage: counters.nullable().optional(), turn_cost: cost.optional(),
     }).passthrough()).max(50000),
-    clock: timestamp, cost, cost_reason: z.string(),
+    clock: z.string(), cost, cost_reason: z.string(),
     telemetry: z.array(record).max(50000), telemetry_coverage: z.string(),
     diagnostics: z.array(record).optional(),
   }).passthrough(),
@@ -48,6 +48,7 @@ export const traceArtifactSchema = z.object({
   source: z.object({
     application: z.string().min(1), revision: z.string().optional(),
     conversation_id: z.string().optional(), attempt_id: z.string().optional(),
+    runner_attempt_id: z.string().optional(),
     timing_note: z.string().optional(),
   }).strict(),
   runs: z.array(detail).max(64),

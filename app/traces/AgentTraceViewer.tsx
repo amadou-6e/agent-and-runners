@@ -24,8 +24,8 @@ function TraceSelection({ artifact }: { artifact: AgentTraceArtifact }) {
   // Freeze open intervals at their own capture clock for an offline snapshot.
   // Keep the original projections and execution status unchanged for export.
   const timelineRows = useMemo(() => Object.fromEntries(Object.entries(rows).map(([id, entries]) => [
-    id, entries.map(row => ({...row, turns: row.turns.map(turn => ({...turn, ended: turn.ended ?? details[id].projection.clock}))})),
-  ])), [rows, details]);
+    id, entries.map(row => ({...row, turns: row.turns.map(turn => ({...turn, ended: turn.ended ?? artifact.captured_at}))})),
+  ])), [rows, artifact.captured_at]);
   const detail = details[selected];
   const projection = useMemo(() => detail ? scopedProjection(detail.projection, scope) : undefined, [detail, scope]);
   const run = detail?.run;
@@ -36,17 +36,19 @@ function TraceSelection({ artifact }: { artifact: AgentTraceArtifact }) {
     native_session: run.native_session, scope, capture_state: run.stream_state,
     capture_reason: run.reason, truncated: detail.truncated,
   };
-  const stamps = artifact.runs.flatMap(value => [
-    Date.parse(value.run.started), Date.parse(value.run.ended ?? value.projection.clock),
-    ...value.projection.turns.flatMap(turn => [Date.parse(turn.started), Date.parse(turn.ended ?? value.projection.clock)]),
-  ]).filter(Number.isFinite);
-  const start = Math.min(...stamps), end = Math.max(start + 1, ...stamps);
+  let start = Date.parse(artifact.captured_at), end = start;
+  const include = (at: string) => { const stamp = Date.parse(at); if (Number.isFinite(stamp)) { start = Math.min(start, stamp); end = Math.max(end, stamp); } };
+  for (const value of artifact.runs) {
+    include(value.run.started); include(value.run.ended ?? artifact.captured_at);
+    for (const turn of value.projection.turns) { include(turn.started); include(turn.ended ?? artifact.captured_at); }
+  }
+  end = Math.max(start + 1, end);
   const label = scope.turn ? "Turn" : scope.thread ? "Conversation" : "Run";
   return <section className="agent-trace-viewer min-w-0 space-y-6 p-4 text-foreground" aria-label="Agent run trace">
     <header className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
       <div>
         <h1 className="text-base font-semibold">Agent trace</h1>
-        <p className="mt-1 text-xs text-muted-foreground">{artifact.source.application} · Captured {new Date(artifact.captured_at).toLocaleString()}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{artifact.source.application} · Snapshot received {new Date(artifact.captured_at).toLocaleString()}</p>
       </div>
       <div className="max-w-xs text-right">
         <button type="button" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"
@@ -75,6 +77,7 @@ function TraceSelection({ artifact }: { artifact: AgentTraceArtifact }) {
           <StatusBadge status={run!.status} />
         </div>
         <p className="text-xs text-muted-foreground">Provider {run!.provider || "unknown"} · Model {context.model || "unconfirmed"} · Captured stream: {run!.stream_state}</p>
+        <p className="text-xs text-muted-foreground">Time source: {detail.projection.clock}</p>
         <p className="text-xs text-muted-foreground">Capture completeness describes retained evidence, not whether the task succeeded.</p>
         {run!.reason && <p role="status" className="text-sm">Capture note: {run!.reason}</p>}
         {detail.truncated && <p role="alert" className="text-sm">This invocation exceeds the retained detail limit. Evidence is partial.</p>}
@@ -85,7 +88,8 @@ function TraceSelection({ artifact }: { artifact: AgentTraceArtifact }) {
       <UsageCharts key={`usage:${selected}:${scope.thread}:${scope.turn}`} projection={projection} scopeLabel={label} running={false} />
       <p className="text-xs text-muted-foreground">{projection.cost_reason} Cached input is part of input; reasoning is part of output.</p>
       <RuntimeRecords key={`records:${selected}:${scope.thread}:${scope.turn}`} records={projection.telemetry} coverage={projection.telemetry_coverage} context={context} />
-      <Conversation key={`conversation:${selected}:${scope.thread}:${scope.turn}`} projection={projection} context={context} />
+      {!!projection.diagnostics?.length && <details className="rounded-md border p-3 text-xs"><summary className="cursor-pointer">Capture diagnostics ({projection.diagnostics.length})</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(projection.diagnostics, null, 2)}</pre></details>}
+      <Conversation key={`conversation:${selected}:${scope.thread}:${scope.turn}`} projection={projection} context={context} referenceClock={artifact.captured_at} />
     </article>}
   </section>;
 }

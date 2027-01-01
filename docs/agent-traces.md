@@ -29,9 +29,13 @@ It does not attempt to redact arbitrary native payloads.
 ## Embed in another React app
 
 Run `npm run build:traces` from `app`. Copy the complete `dist-traces` directory.
-It contains ES module `agent-traces.js`, `agent-traces.css` and TypeScript
-declarations at `types/traces/index.d.ts`. React 18 and React DOM 18 are peer
-runtime requirements, resolved by the host bundler. This is a local distributable;
+It contains ES module `agent-traces.js`, `agent-traces.css`, an adjacent declaration
+entry and package metadata. React 18 and React DOM 18 are peer runtime
+requirements, resolved by the host bundler. Zod 4.6.7 is required to resolve the
+exported schema declarations. `npm install /path/to/dist-traces` reads those
+requirements; if copying the directory manually, install them in the host too.
+Strict TypeScript hosts also need their usual React 18 type packages.
+TypeScript consumers use bundler module resolution. This is a local distributable;
 it is not published to npm. Keep the repository's MIT/source notices.
 
 ```tsx
@@ -67,7 +71,7 @@ The exported Zod schema and TypeScript contract live in
 ```ts
 {
   schema_version: "agent-anvil.agent-run-trace.v1",
-  captured_at: string, // ISO capture time
+  captured_at: string, // ISO time this snapshot was received, not a render time
   source: {application: string, revision?: string},
   runs: Detail[] // original Laomedo {run, projection, truncated} details
 }
@@ -83,11 +87,13 @@ extension fields remain available for forward inspection.
 
 The chat adapter maps the message attempt to the invocation ID and the chat
 conversation to execution ID. `runner_run_id` and native thread identity stay
-separate. Chat request-receipt time is labelled as such; an execution-end receipt
+separate; `source.runner_attempt_id` retains the runner/native attempt when supplied.
+Chat request-receipt time is labelled as such; an execution-end receipt
 is not inferred from capture closure. Event count is `null` when the endpoint
 does not supply it. `stream_state` reflects evidence completeness independently
 from message success. Missing usage/cost remain unknown, including active runs.
-Open timeline intervals stop at the snapshot's captured clock rather than growing
+The donor's `projection.clock` is a time-source explanation, preserved as text.
+Open timeline intervals stop at the envelope's `captured_at` time rather than growing
 after a saved file is reopened. Explicit child links are preserved; overlap does
 not create inferred subagents. The UI shows capture gaps and truncation.
 

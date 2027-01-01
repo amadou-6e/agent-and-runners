@@ -2,12 +2,13 @@ import type { ActivityPage, Message } from "../frontend/langflow-skill-viewer/as
 import { TRACE_SCHEMA, type AgentTraceArtifact } from "./models";
 
 /** Map retained chat activity without inventing provider event counts or execution-end receipts. */
-export function chatTrace(conversation: string, provider: string, message: Message, page: ActivityPage): AgentTraceArtifact | null {
+export function chatTrace(conversation: string, provider: string, message: Message & {runner_attempt?: string}, page: ActivityPage, receivedAt: string): AgentTraceArtifact | null {
   if (!page.available || !page.projection) return null;
   return {
-    schema_version: TRACE_SCHEMA, captured_at: new Date().toISOString(),
+    schema_version: TRACE_SCHEMA, captured_at: receivedAt,
     source: {
       application: "agent-anvil-runner", conversation_id: conversation, attempt_id: message.attempt_id,
+      ...(message.runner_attempt || message.native_attempt_id ? {runner_attempt_id: message.runner_attempt || message.native_attempt_id!} : {}),
       timing_note: "Invocation start is the chat request receipt. Turn segments use provider timestamps. No execution-end receipt is inferred from capture closure. Event count is unavailable in this chat projection.",
     },
     runs: [{

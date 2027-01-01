@@ -1,5 +1,6 @@
 /* No body/reset rules: embedding must not change its host's page layout. */
 .agent-trace-viewer {
+  --radius: 0.5rem;
   --background: 0 0% 100%;
   --foreground: 0 0% 12%;
   --muted: 240 5% 96%;
@@ -50,6 +51,10 @@
 }
 .agent-trace-viewer button { cursor: pointer; }
 .agent-trace-viewer button:disabled { cursor: default; }
+:where(.agent-trace-viewer h1, .agent-trace-viewer h2, .agent-trace-viewer h3, .agent-trace-viewer p, .agent-trace-viewer figure, .agent-trace-viewer pre) { margin: 0; }
+:where(.agent-trace-viewer button) { padding: 0; border: 0 solid hsl(var(--border)); }
+:where(.agent-trace-viewer a) { color: inherit; }
+:where(.agent-trace-viewer svg) { display: block; }
 .agent-trace-viewer :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .agent-trace-viewer pre { max-width: 100%; }
 .agent-trace-viewer summary { list-style-position: inside; }

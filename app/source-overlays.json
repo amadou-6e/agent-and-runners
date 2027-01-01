@@ -259,14 +259,29 @@
       "sha256": "45111b67368539ac3a9a1bfa230001a2ec6fec92166a5111e91bc6b1da10930e",
       "changes": [
         [
-          0,
-          44,
-          "import { useEffect, useState } from \"react\";\nimport { ChatTrace } from \"@agent-run-trace/chat\";"
+          41,
+          41,
+          "t\";\nimport { ChatTrace } from \"@agent-run-trace/cha"
         ],
         [
-          6952,
-          6972,
-          "      {!nativeControl && <ChatTrace key={`${conversation}:${message.attempt_id}`} conversation={conversation} provider={provider} message={message} page={page} />}\n      <GraphActions\n"
+          2408,
+          2408,
+          "[activityReceivedAt, setActivityReceivedAt] = useState<string>();\n  const [activityError, setActivityError] = useState(\"\");\n  const "
+        ],
+        [
+          2967,
+          2967,
+          "setActivityReceivedAt(new Date().toISOString());\n          setActivityError(\"\");\n          "
+        ],
+        [
+          3036,
+          3036,
+          "\n        if (!controller.signal.aborted) setActivityError(\"Activity refresh failed. Retained trace evidence may be stale; retry after checking your session.\");"
+        ],
+        [
+          6958,
+          6958,
+          "{!nativeControl && <ChatTrace key={`${conversation}:${message.attempt_id}`} conversation={conversation} provider={provider} message={message} page={page} receivedAt={activityReceivedAt} activityError={activityError} />}\n      "
         ]
       ]
     },
@@ -274,9 +289,44 @@
       "sha256": "fd73fc3fdddaf6811f818f18a66aa465c20103342425553ba6826b3dc8978164",
       "changes": [
         [
-          331,
-          351,
-          "event_count: number | null;"
+          350,
+          350,
+          " | null"
+        ],
+        [
+          425,
+          425,
+          " | null"
+        ],
+        [
+          673,
+          673,
+          "?"
+        ],
+        [
+          690,
+          690,
+          "?"
+        ],
+        [
+          714,
+          714,
+          "?"
+        ],
+        [
+          722,
+          722,
+          " | null"
+        ],
+        [
+          732,
+          732,
+          "?"
+        ],
+        [
+          1148,
+          1148,
+          " | null"
         ]
       ]
     },
@@ -284,44 +334,64 @@
       "sha256": "be0b765a943b9f71fa2319c1be4b982513aa5c1e3ab90974bd11e47c9384e608",
       "changes": [
         [
-          0,
-          28,
-          "import { useId, useMemo, useState }"
+          8,
+          8,
+          " useId,"
         ],
         [
-          770,
-          811,
-          "  const headingId = useId();\n  const [query, setQuery] = useState(\"\");"
+          708,
+          708,
+          "  referenceClock,\n"
         ],
         [
-          1474,
+          765,
+          765,
+          "  referenceClock?: string;\n"
+        ],
+        [
+          769,
+          769,
+          "\n  const headingId = useId();"
+        ],
+        [
+          1490,
+          1510,
+          "{"
+        ],
+        [
+          1517,
           1518,
-          "aria-labelledby={headingId}"
+          "Id}"
         ],
         [
-          1591,
+          1594,
+          1614,
+          "{"
+        ],
+        [
+          1621,
           1622,
-          "id={headingId}"
+          "Id}"
         ],
         [
-          4056,
-          4096,
-          "            provider={context.provider}\n            referenceClock={projection.clock}\n"
+          4106,
+          4106,
+          "  referenceClock={referenceClock}\n          "
         ],
         [
-          4210,
-          4240,
-          "  provider,\n  referenceClock,\n}: {\n  lane: Lane;"
+          4222,
+          4222,
+          "  referenceClock,\n"
         ],
         [
-          4270,
-          4321,
-          "  provider?: string;\n  referenceClock?: string;\n}) {\n  const value = lane.item"
+          4280,
+          4280,
+          "?: string;\n  referenceClock"
         ],
         [
-          5053,
-          5087,
-          "duration(lane.started, lane.ended ?? referenceClock ?? null)"
+          5086,
+          5086,
+          " ?? referenceClock ?? null"
         ]
       ]
     },

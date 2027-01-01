@@ -39,7 +39,7 @@ function ChatTraceRoute({conversation, attempt}: {conversation: string; attempt:
           message = detail.messages.find(value => value.attempt_id === attempt);
         }
         if (!message) throw new Error("Attempt is not in the retained conversation page.");
-        setArtifact(chatTrace(conversation, first.conversation.provider, message, page));
+        setArtifact(chatTrace(conversation, first.conversation.provider, message, page, new Date().toISOString()));
         setError("");
         if (!page.closed || ["reserved", "starting", "running", "stopping", "reconciling"].includes(message.state))
           timer = setTimeout(load, 2000);
