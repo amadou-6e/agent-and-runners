@@ -10,6 +10,10 @@ original UI and runner files from the pinned public Laomedo revision. The
 current limits. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
 tracks the standalone baseline.
 
+For simulated test login backed by real Codex/Claude subscription profiles, see
+[hybrid login](docs/hybrid-login.md). It tests account selection and real chat,
+not the providers' OAuth screens.
+
 ## License
 
 The [MIT License](LICENSE) covers the original Agent and Runners code and
