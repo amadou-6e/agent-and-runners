@@ -79,3 +79,37 @@ three current projectors emit arrays); after a successful manual trace refresh,
 later background poll warnings can remain hidden until the next successful
 page, although the displayed snapshot time stays accurate. Separate-consumer
 test directories are retained for diagnosis rather than automatically removed.
+
+
+## Full chat entry point and embedding follow-up
+
+Reviewed source `a0b7d831ff266636270ee9fc55609b8223c01fc5` adds explicit
+loopback-editor framing and a separate VS Code CDN webview opt-in. The installed
+Orbit profile confirms that nested webview origin. Default framing remains denied;
+bearer authentication, Host validation and write-Origin checks remain unchanged.
+Provider screens expose selectable/copyable authorization addresses, including a
+manual fallback when clipboard access fails. Claude code entry no longer depends
+on a popup opening. The wider CDN frame family requires explicit launch flags.
+
+The actual Docker-backed Assistant is running at local port 6174, `/assistant`,
+with native multi-agent and telemetry flags enabled. Its state and access logs
+are outside Git in an owner-restricted profile. No ambient credentials were
+copied, no provider account was connected and no model-backed turn was launched
+by the agent. The authenticated current access link was passed privately to
+Orbit's `orbit.openBrowser`; the command returned `opened: true`. HTTP checks
+confirm non-fixture mode and Codex/Claude/OpenCode support. These are dispatch
+and server checks, not proof of rendered or authenticated interaction. The old
+port-6173 importer remains available only as a separate artifact viewer.
+
+Pinned source generation (500 files), the app production build, 18 Python tests
+and 14 Node tests pass. Claude's focused recheck approved source a0b7d831:
+embedding P1, popup P2 and IPv6 P3 closed, with no new P0/P1/P2. Its visual verdict
+remains INCOMPLETE. Optional wording on the OpenCode key-console address still
+mentions sign-in; provider integration needs actual browser coverage.
+
+The normal folder's direct browser-tool command requires Workspace Trust, and
+browser-connect is restricted to extension-development workspaces. Neither
+restriction was bypassed; screenshot capture yielded no fresh evidence. Actual
+rendering, owner provider connection, parent/child turns, expiry/retry and the
+other stories above remain unverified. Owner confirmation is pending. No UI
+merge is authorized by source review or these automated results.
