@@ -11,7 +11,7 @@ import type { AgentTraceArtifact } from "./models";
 
 /** Read-only presentation. The host supplies snapshots; this component never fetches or starts work. */
 export function AgentTraceViewer({ artifact }: { artifact: AgentTraceArtifact }) {
-  const identity = artifact.runs.map(value => value.run.id).join("\0");
+  const identity = JSON.stringify(artifact.runs.map(value => value.run.id));
   return <TraceSelection key={identity} artifact={artifact} />;
 }
 

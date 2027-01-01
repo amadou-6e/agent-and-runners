@@ -302,6 +302,36 @@
           1591,
           1622,
           "id={headingId}"
+        ],
+        [
+          4056,
+          4096,
+          "            provider={context.provider}\n            referenceClock={projection.clock}\n"
+        ],
+        [
+          4210,
+          4240,
+          "  provider,\n  referenceClock,\n}: {\n  lane: Lane;"
+        ],
+        [
+          4270,
+          4321,
+          "  provider?: string;\n  referenceClock?: string;\n}) {\n  const value = lane.item"
+        ],
+        [
+          5053,
+          5087,
+          "duration(lane.started, lane.ended ?? referenceClock ?? null)"
+        ]
+      ]
+    },
+    "frontend/langflow-skill-viewer/assistant/models.ts": {
+      "sha256": "f3c657062795a3a8fd2fe3205b56ab131d64bef8811566ede261dc0fc75ff9e0",
+      "changes": [
+        [
+          32,
+          61,
+          "\"../agents/activity/models\""
         ]
       ]
     }
