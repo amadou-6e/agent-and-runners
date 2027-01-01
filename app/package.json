@@ -1,5 +1,5 @@
 {
-  "name": "agent-and-runners-ui-port",
+  "name": "agent-anvil-runner",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,4 +1,4 @@
-# Agent and Runners
+# Agent Anvil Runner
 
 One browser chat for the Codex, Claude Code, and OpenCode Docker runners, with a
 Docker-free Codex option. The app builds the existing Laomedo chat and provider
@@ -95,6 +95,14 @@ The app checks whether the CLI's sandbox can run and deny a
 synthetic file read before enabling provider sign-in and chat. The Codex profile
 is app-owned and separate from any existing terminal login. Native mode supports
 text chat with shell, apps and plugins disabled.
+
+## Hybrid login test mode
+
+For simulated account-selection/consent UI with **real Codex and Claude chat**,
+see [hybrid login setup](../docs/hybrid-login.md). It requires an explicit
+`--hybrid-login-config` allowlist, separate private app state, and already signed-in
+external native profiles. It never simulates a provider token or falls back to
+fixture replies. Normal native and Docker login remain unchanged.
 
 Provider sign-in and chat require your own account acceptance. Native commands
 and Langflow workflow tools are outside this baseline. The source archive can be

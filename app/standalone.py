@@ -102,19 +102,22 @@ def native_binary(workspace):
 
 
 class Chat:
-    def __init__(self, state, account, workspace, docker=None):
+    def __init__(self, state, account, workspace, docker=None, hybrid=None):
+        """Restore app conversations and select exactly one explicitly enabled backend."""
         self.lock = RLock()
         self.statefile = state / "conversations.json"
         self.account = account
         self.docker = docker
+        self.hybrid = hybrid
         self.workspace = workspace
         self.native_executable = (
-            None if docker or account.fixture else native_binary(workspace)
+            None if docker or hybrid or account.fixture else native_binary(workspace)
         )
         self.native_available = bool(
-            docker or account.fixture or self.native_executable
+            docker or hybrid or account.fixture or self.native_executable
         )
-        account.configure(self.native_executable)
+        if not hybrid:
+            account.configure(self.native_executable)
         self.rows = (
             json.loads(self.statefile.read_text(encoding="utf-8"))
             if self.statefile.is_file()
@@ -163,6 +166,9 @@ class Chat:
         temporary.replace(self.statefile)
 
     def connections(self):
+        """Return public account bindings from the selected backend only."""
+        if self.hybrid:
+            return self.hybrid.connections()
         return (self.docker or self.account).connections()
 
     def connection(self, data):
@@ -251,7 +257,9 @@ class Chat:
             raise ValueError("provider_connection_busy")
         connection = self.connection(conversation)
         if conversation["state"] == "attention":
-            raise ValueError(conversation.get("error_code") or "assistant_dispatch_unknown")
+            raise ValueError(
+                conversation.get("error_code") or "assistant_dispatch_unknown"
+            )
         if not self.native_available:
             raise ValueError("provider_connection_unavailable")
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
@@ -268,11 +276,15 @@ class Chat:
         ):
             raise ValueError("native_command_not_supported")
         catalog = (
-            self.docker_catalogs.get(
-                (connection["connection_id"], connection["generation"]), []
+            self.hybrid.catalog(conversation)
+            if self.hybrid
+            else (
+                self.docker_catalogs.get(
+                    (connection["connection_id"], connection["generation"]), []
+                )
+                if self.docker
+                else self.catalog
             )
-            if self.docker
-            else self.catalog
         )
         if not any(
             item["id"] == model and effort in item["efforts"] for item in catalog
@@ -523,6 +535,8 @@ class Chat:
             )
 
     def run(self, conversation, message):
+        if self.hybrid:
+            return self.run_hybrid(conversation, message)
         thread = conversation["thread_id"]
         key = conversation["id"]
         try:
@@ -592,8 +606,65 @@ class Chat:
                 conversation.update(active_message_id=None, updated_at=time.time())
                 self.save()
 
+    def run_hybrid(self, conversation, message):
+        """Use real external-profile chat while retaining app history and stop handling."""
+        key = conversation["id"]
+
+        def register(child):
+            """Make the owned process visible to Stop before accepting its response."""
+            with self.lock:
+                self.children[key] = child
+                if message["stop_requested"] and child.poll() is None:
+                    child.terminate()
+
+        try:
+            with self.lock:
+                history = [
+                    {"user": item["text"], "assistant": item["response"]}
+                    for item in self.rows[key]["messages"]
+                    if item["state"] == "completed"
+                ]
+            answer = self.hybrid.run(conversation, message, history, register)
+            with self.lock:
+                if message["stop_requested"]:
+                    message.update(state="cancelled")
+                else:
+                    message.update(state="completed", response=answer)
+                conversation["state"] = "idle"
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            with self.lock:
+                code = str(error)
+                message.update(
+                    state="cancelled" if message["stop_requested"] else "failed",
+                    error_code=(
+                        None
+                        if message["stop_requested"]
+                        else (
+                            code
+                            if code.isidentifier()
+                            else "hybrid_native_request_failed"
+                        )
+                    ),
+                )
+                conversation["state"] = "idle"
+        finally:
+            with self.lock:
+                self.children.pop(key, None)
+                conversation.update(active_message_id=None, updated_at=time.time())
+                self.save()
+
     def routes(self, method, parts, data, query=None):
+        """Validate assistant requests against the selected backend and bound account."""
         query = query or {}
+        if self.hybrid and parts == ["models"] and method == "GET":
+            binding = dict(
+                query, connection_generation=int(query["connection_generation"])
+            )
+            self.connection(binding)
+            return {
+                "provider": binding["provider"],
+                "models": self.hybrid.catalog(binding),
+            }
         if (
             self.docker
             and len(parts) == 3
@@ -712,21 +783,31 @@ class Chat:
 
 
 class StandaloneServer(ThreadingHTTPServer):
-    def __init__(self, state, fixture, port, *, docker=False):
+    def __init__(self, state, fixture, port, *, docker=False, hybrid_settings=None):
+        """Open a capability-protected loopback app with an explicit execution mode."""
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host}"
         self.token = secrets.token_urlsafe(32)
         self.fixture = fixture
         self.docker = None
+        self.hybrid = None
         self.account = ProviderAccount(state, fixture)
         self.working = TemporaryDirectory(prefix="agent-and-runners-workspace-")
         try:
+            if hybrid_settings is not None:
+                if fixture or docker:
+                    raise ValueError("hybrid_mode_conflict")
+                from hybrid.service import HybridLogin
+
+                self.hybrid = HybridLogin(state, hybrid_settings)
             if docker:
                 from docker_runner import DockerRunner
 
                 self.docker = DockerRunner(state, self.token)
-            self.chat = Chat(state, self.account, Path(self.working.name), self.docker)
+            self.chat = Chat(
+                state, self.account, Path(self.working.name), self.docker, self.hybrid
+            )
         except Exception:
             self.server_close()
             raise
@@ -736,10 +817,17 @@ class StandaloneServer(ThreadingHTTPServer):
         try:
             if self.docker:
                 self.docker.close()
+            if self.hybrid:
+                self.hybrid.close()
         finally:
             self.working.cleanup()
 
     def providers(self, method, parts, data, query=None):
+        """Route production provider operations, refusing native OAuth actions in hybrid mode."""
+        if self.hybrid:
+            if method == "GET" and not parts:
+                return {"connections": self.hybrid.connections()}
+            raise ValueError("hybrid_use_simulated_login")
         if self.docker:
             return self.docker.providers(method, parts, data, query or {})
         account = self.account
@@ -789,6 +877,31 @@ class StandaloneServer(ThreadingHTTPServer):
                 account.disconnect()
                 return {"connection_id": account.connection_id, "status": "removed"}
         raise ValueError("provider_connection_unavailable")
+
+    def hybrid_routes(self, method, parts, data):
+        """Expose alias-only test routes behind the same local capability and Origin checks."""
+        if not self.hybrid:
+            raise ValueError("hybrid_mode_disabled")
+        if method == "GET" and parts == ["profiles"]:
+            return {
+                "profiles": self.hybrid.profiles(),
+                "connections": self.hybrid.connections(),
+            }
+        with self.chat.lock:
+            if any(
+                row["conversation"]["active_message_id"]
+                for row in self.chat.rows.values()
+            ):
+                raise ValueError("provider_connection_busy")
+            if method == "POST" and parts == ["connect"]:
+                return self.hybrid.connect(data)
+            if (
+                method == "POST"
+                and parts == ["disconnect"]
+                and set(data) == {"connection_id"}
+            ):
+                return self.hybrid.disconnect(str(UUID(data["connection_id"])))
+        raise ValueError("hybrid_request_refused")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -872,9 +985,23 @@ class Handler(BaseHTTPRequestHandler):
                 result = {
                     "id": "local-owner",
                     "fixture": self.server.fixture,
-                    "providers": list(PROVIDERS if self.server.docker else ("codex",)),
+                    "hybrid": self.server.hybrid is not None,
+                    "providers": (
+                        sorted(
+                            {
+                                profile.provider
+                                for profile in self.server.hybrid.settings.profiles
+                            }
+                        )
+                        if self.server.hybrid
+                        else list(PROVIDERS if self.server.docker else ("codex",))
+                    ),
                     "native_available": self.server.chat.native_available,
                 }
+            elif parts[:2] == ["api", "hybrid"]:
+                if self.server.hybrid is None:
+                    return self.fail("hybrid_mode_disabled", 404)
+                result = self.server.hybrid_routes(self.command, parts[2:], data)
             elif parts[:2] == ["api", "providers"]:
                 result = self.server.providers(self.command, parts[2:], data, query)
             elif parts[:2] == ["api", "assistant"]:
@@ -898,6 +1025,11 @@ def main():
     mode_flags = parser.add_mutually_exclusive_group()
     mode_flags.add_argument("--fixture", action="store_true")
     mode_flags.add_argument("--docker", action="store_true")
+    mode_flags.add_argument(
+        "--hybrid-login-config",
+        type=Path,
+        help="TEST ONLY: simulate login and use approved external native profiles for real chat.",
+    )
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
@@ -906,15 +1038,35 @@ def main():
     if not args.state.parent.is_dir():
         parser.error("State parent must already exist.")
     args.state.mkdir(mode=0o700, exist_ok=True)
-    mode = "docker" if args.docker else "fixture" if args.fixture else "native"
+    hybrid_settings = None
+    if args.hybrid_login_config:
+        from hybrid.settings import HybridSettings
+
+        try:
+            hybrid_settings = HybridSettings.model_validate_json(
+                args.hybrid_login_config.read_bytes()
+            )
+        except (ValueError, OSError):
+            parser.error(
+                "Invalid hybrid configuration. Use the documented absolute native paths and profile aliases."
+            )
+    mode = (
+        "hybrid"
+        if hybrid_settings
+        else "docker" if args.docker else "fixture" if args.fixture else "native"
+    )
     marker = args.state / "mode"
     if marker.is_file() and marker.read_text(encoding="utf-8") != mode:
-        parser.error("Use separate state directories for fixture and native mode.")
+        parser.error("Use separate state directories for each execution mode.")
     if not marker.exists() and args.fixture and any(args.state.iterdir()):
         parser.error("Fixture mode needs an empty state directory on first launch.")
     marker.write_text(mode, encoding="utf-8")
     with StandaloneServer(
-        args.state.resolve(), args.fixture, args.port, docker=args.docker
+        args.state.resolve(),
+        args.fixture,
+        args.port,
+        docker=args.docker,
+        hybrid_settings=hybrid_settings,
     ) as server:
         print(f"{server.origin}/#{server.token}", flush=True)
         try:

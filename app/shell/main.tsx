@@ -6,6 +6,7 @@ import AssistantPage from "../frontend/langflow-skill-viewer/assistant/Assistant
 import ProviderConnections from "../frontend/langflow-skill-viewer/providers/ProviderConnections";
 import { AuthContext } from "./auth";
 import { localFetch } from "./transport";
+import HybridLogin from "./HybridLogin";
 import "@fontsource-variable/inter/standard.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./theme.css";
@@ -15,7 +16,7 @@ const headerAction = "flex h-8 items-center gap-2 rounded-md text-sm text-muted-
 function AppHeader({ fixture }: { fixture: boolean }) {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b bg-background pl-2.5 pr-2">
-      <Link to="/assistant" className={`${headerAction} w-8 justify-center`} aria-label="Agent and Runners home" title="Agent and Runners">
+      <Link to="/assistant" className={`${headerAction} w-8 justify-center`} aria-label="Agent Anvil Runner home" title="Agent Anvil Runner">
         <Workflow size={20} aria-hidden="true" />
       </Link>
       <nav className="flex items-center gap-3" aria-label="App">
@@ -23,7 +24,7 @@ function AppHeader({ fixture }: { fixture: boolean }) {
         <NavLink to="/assistant" className={`${headerAction} px-2`}>
           <MessageSquare size={16} aria-hidden="true" /> Assistant
         </NavLink>
-        <a href="https://github.com/amadou-6e/agent-and-runners" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
+        <a href="https://github.com/amadou-6e/agent-anvil-runner" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
           <Github size={16} aria-hidden="true" />
         </a>
         <span className="h-7 w-px bg-border" aria-hidden="true" />
@@ -35,7 +36,7 @@ function AppHeader({ fixture }: { fixture: boolean }) {
   );
 }
 
-function ProviderSettings({ providers }: { providers: string[] }) {
+function ProviderSettings({ providers, hybrid }: { providers: string[]; hybrid: boolean }) {
   return (
     <div className="flex h-full flex-col overflow-auto overflow-x-hidden bg-background">
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
@@ -46,7 +47,7 @@ function ProviderSettings({ providers }: { providers: string[] }) {
             </Link>
             <h1 id="settings-heading" className="text-2xl font-bold tracking-tight">Settings</h1>
           </div>
-          <p className="pb-2 text-muted-foreground">Manage the general settings for Agent and Runners.</p>
+          <p className="pb-2 text-muted-foreground">Manage the general settings for Agent Anvil Runner.</p>
         </div>
         <div className="mx-6 border-t" />
         <div className="flex flex-1 px-6 pb-6 pt-7">
@@ -57,7 +58,7 @@ function ProviderSettings({ providers }: { providers: string[] }) {
             </NavLink>
           </nav>
           <main className="min-w-0 flex-1 pt-1">
-            <ProviderConnections supportedProviders={providers} />
+            {hybrid ? <HybridLogin /> : <ProviderConnections supportedProviders={providers} />}
           </main>
         </div>
       </div>
@@ -66,7 +67,7 @@ function ProviderSettings({ providers }: { providers: string[] }) {
 }
 
 function Shell() {
-  const [owner, setOwner] = useState<{id: string; fixture: boolean; native_available: boolean; providers: string[]}>();
+  const [owner, setOwner] = useState<{id: string; fixture: boolean; hybrid: boolean; native_available: boolean; providers: string[]}>();
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     localFetch("/api/session").then(async response => {
@@ -79,13 +80,14 @@ function Shell() {
     <BrowserRouter>
       <div className="flex h-dvh min-h-0 flex-col">
         <AppHeader fixture={owner.fixture} />
+        {owner.hybrid && <p role="status" className="shrink-0 border-b px-5 py-2 text-sm">TEST MODE · Login UI is simulated. Chat uses real native credentials and provider allowance. OAuth is not being tested.</p>}
         {!owner.native_available && <p role="status" className="shrink-0 border-b px-5 py-2 text-sm text-muted-foreground">
           This host did not pass the native chat isolation check. Preview mode is available.
         </p>}
         <div className="min-h-0 flex-1">
           <Routes>
             <Route path="/assistant" element={<AssistantPage />} />
-            <Route path="/settings/providers" element={<ProviderSettings providers={owner.providers} />} />
+            <Route path="/settings/providers" element={<ProviderSettings providers={owner.providers} hybrid={owner.hybrid} />} />
             <Route path="*" element={<Navigate to="/assistant" replace />} />
           </Routes>
         </div>
