@@ -35,10 +35,20 @@ message, then use **Inspect trace** below the response. The timeline includes
 explicitly captured subagent conversations and their turns.
 
 When embedding the chat in Orbit's integrated browser, add
-`--frame-ancestor http://127.0.0.1:EDITOR_PORT` to the launch command, using
-Orbit's retained VS Code server port. This admits only that exact local origin;
-framing stays forbidden when the option is omitted. Do not use the app port as
-the editor port. For Codex native subagents set `LAOMEDO_RUNNER_MULTI_AGENT=1`
+`--frame-ancestor http://127.0.0.1:EDITOR_PORT --allow-vscode-webview` to the
+launch command, using Orbit's retained VS Code server port. Simple Browser's
+ancestor chain also includes a VS Code CDN webview. The second option explicitly
+admits `https://*.vscode-cdn.net` alongside the exact local origin; pages on that
+domain family can therefore frame the app too. It does not grant API access or
+relax bearer/Host/write-Origin checks. Both options are opt-in and framing stays
+forbidden by default. Do not use the app port as the editor port.
+
+Simple Browser blocks popups. Provider sign-in screens include a selectable,
+copyable address: paste it into your browser to finish the provider's own login,
+then return here. Claude's completion-code input is available without requiring
+a successful popup. No browser sandbox or native permission is changed.
+
+For Codex native subagents set `LAOMEDO_RUNNER_MULTI_AGENT=1`
 in the app process environment. `LAOMEDO_RUNNER_OTEL=1` enables the optional
 runtime telemetry capture. These flags enable capture/capabilities; they do not
 start an agent or create a synthetic chat.

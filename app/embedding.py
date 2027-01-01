@@ -23,7 +23,7 @@ def local_frame_origin(value: str) -> str:
         port = parsed.port
         if (
             parsed.scheme != "http"
-            or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+            or parsed.hostname not in {"127.0.0.1", "localhost"}
             or parsed.username is not None
             or parsed.password is not None
             or parsed.path not in {"", "/"}
@@ -35,5 +35,27 @@ def local_frame_origin(value: str) -> str:
             raise ValueError("Embedding requires an exact local HTTP origin.")
     except ValueError:
         raise ValueError("Embedding requires an exact local HTTP origin.") from None
-    host = "[::1]" if parsed.hostname == "::1" else parsed.hostname
-    return f"http://{host}:{port}"
+    return f"http://{parsed.hostname}:{port}"
+
+
+def frame_ancestor_policy(origin: str | None, allow_vscode_webview: bool = False) -> str:
+    """Build the explicitly selected parent-frame policy for the local app.
+
+    Args:
+        origin: Exact local editor origin or None to forbid embedding.
+        allow_vscode_webview: Explicit opt-in for VS Code's nested CDN webviews.
+            This admits HTTPS subdomains of vscode-cdn.net as framing ancestors;
+            it never grants an API capability or changes request authentication.
+
+    Returns:
+        Validated CSP source list, defaulting to the literal 'none' policy.
+
+    Raises:
+        ValueError: If the origin is invalid or webview support has no local origin.
+    """
+    if origin is None:
+        if allow_vscode_webview:
+            raise ValueError("VS Code webview embedding also requires an exact local editor origin.")
+        return "'none'"
+    selected = local_frame_origin(origin)
+    return selected + (" https://*.vscode-cdn.net" if allow_vscode_webview else "")

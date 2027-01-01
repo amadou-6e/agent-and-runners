@@ -19,7 +19,7 @@ from uuid import UUID, uuid4
 from local_provider import ProviderAccount, PENDING, new_env
 from codex_backend import completed_turn
 from docker_runner import ResumeRejected, RunnerRefused
-from embedding import local_frame_origin
+from embedding import frame_ancestor_policy, local_frame_origin
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -713,7 +713,7 @@ class Chat:
 
 
 class StandaloneServer(ThreadingHTTPServer):
-    def __init__(self, state, fixture, port, *, docker=False, frame_ancestor=None):
+    def __init__(self, state, fixture, port, *, docker=False, frame_ancestor=None, allow_vscode_webview=False):
         """Bind a local chat host with optional exact editor framing.
 
         Args:
@@ -722,12 +722,14 @@ class StandaloneServer(ThreadingHTTPServer):
             port: Loopback port, or zero to choose an available port.
             docker: Whether to use the real isolated Docker provider controllers.
             frame_ancestor: Explicit local editor origin, or None to forbid framing.
+            allow_vscode_webview: Explicit opt-in for nested VS Code CDN frames.
 
         Raises:
             ValueError: If the embedding origin is not an exact loopback origin.
             OSError: If the listener or private state cannot be opened.
         """
         self.frame_ancestor = local_frame_origin(frame_ancestor) if frame_ancestor is not None else None
+        self.frame_policy = frame_ancestor_policy(self.frame_ancestor, allow_vscode_webview)
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host}"
@@ -820,7 +822,7 @@ class Handler(BaseHTTPRequestHandler):
             content_type: MIME type of those bytes.
             status: HTTP status code. Client disconnects are tolerated.
         """
-        frame_ancestors = self.server.frame_ancestor or "'none'"
+        frame_ancestors = self.server.frame_policy
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -932,7 +934,10 @@ def main():
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--frame-ancestor", type=local_frame_origin, help="Exact loopback HTTP editor origin allowed to embed this app; default refuses all framing")
+    parser.add_argument("--allow-vscode-webview", action="store_true", help="Also admit HTTPS vscode-cdn.net subdomains used by nested VS Code webviews; requires --frame-ancestor")
     args = parser.parse_args()
+    if args.allow_vscode_webview and not args.frame_ancestor:
+        parser.error("--allow-vscode-webview requires --frame-ancestor")
     if not (DIST / "index.html").is_file():
         parser.error("Build the standalone UI before launching.")
     if not args.state.parent.is_dir():
@@ -946,7 +951,7 @@ def main():
         parser.error("Fixture mode needs an empty state directory on first launch.")
     marker.write_text(mode, encoding="utf-8")
     with StandaloneServer(
-        args.state.resolve(), args.fixture, args.port, docker=args.docker, frame_ancestor=args.frame_ancestor
+        args.state.resolve(), args.fixture, args.port, docker=args.docker, frame_ancestor=args.frame_ancestor, allow_vscode_webview=args.allow_vscode_webview
     ) as server:
         print(f"{server.origin}/#{server.token}", flush=True)
         try:

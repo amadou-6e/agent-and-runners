@@ -17,6 +17,7 @@ export default defineConfig({
       "@/components/laomedoErrors": local(source),
       "@/modals/graphAgents": local(source + "agents/activity"),
       "@agent-run-trace/chat": local("./traces/ChatTrace.tsx"),
+      "@agent-run-trace/browser-address": local("./shell/BrowserAddress.tsx"),
     },
   },
   css: { postcss: { plugins: [tailwindcss()] } },

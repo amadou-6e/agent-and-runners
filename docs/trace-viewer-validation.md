@@ -8,9 +8,12 @@ machine-resource samples) is a separate, not-yet-implemented artifact type.
 Inspection follow-up: launch the real Assistant app in Orbit, connect a real
 provider, send a chat turn, open its trace and navigate explicitly captured child
 conversations/turns. The standalone importer alone does not satisfy this story.
-For embedding, allow only the explicitly configured loopback editor origin;
-default framing stays refused, invalid/remote origins are rejected, and bearer
-authentication and same-origin write checks remain mandatory. Real browser
+For embedding, admit the explicitly configured loopback editor origin and, only
+with the separate VS Code opt-in, its HTTPS `*.vscode-cdn.net` webview ancestors.
+Default framing stays refused; arbitrary remote/wildcard origins are rejected,
+and bearer authentication and same-origin write checks remain mandatory. The
+provider screens need a selectable/copyable sign-in address and an available
+Claude code input when popups are blocked. Real browser
 loading, login, live parent/child traces and expired-session recovery still need
 interactive evidence.
 
