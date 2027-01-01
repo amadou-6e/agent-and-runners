@@ -28,6 +28,21 @@ Fixture sign-in and replies are synthetic.
 
 ## Docker
 
+For the full chat-and-traces workflow, launch the app server below and open its
+printed access link at `/assistant` (preserving the URL fragment). `trace.html`
+is only the independent file importer. Connect a provider in Settings, send a
+message, then use **Inspect trace** below the response. The timeline includes
+explicitly captured subagent conversations and their turns.
+
+When embedding the chat in Orbit's integrated browser, add
+`--frame-ancestor http://127.0.0.1:EDITOR_PORT` to the launch command, using
+Orbit's retained VS Code server port. This admits only that exact local origin;
+framing stays forbidden when the option is omitted. Do not use the app port as
+the editor port. For Codex native subagents set `LAOMEDO_RUNNER_MULTI_AGENT=1`
+in the app process environment. `LAOMEDO_RUNNER_OTEL=1` enables the optional
+runtime telemetry capture. These flags enable capture/capabilities; they do not
+start an agent or create a synthetic chat.
+
 From this directory with Docker running and Git available, install the host
 dependencies. They include the protocol package used by Claude Code's local
 telemetry receiver.

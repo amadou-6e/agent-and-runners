@@ -5,6 +5,15 @@ machine-resource samples) is a separate, not-yet-implemented artifact type.
 
 ## Stories identified before implementation
 
+Inspection follow-up: launch the real Assistant app in Orbit, connect a real
+provider, send a chat turn, open its trace and navigate explicitly captured child
+conversations/turns. The standalone importer alone does not satisfy this story.
+For embedding, allow only the explicitly configured loopback editor origin;
+default framing stays refused, invalid/remote origins are rejected, and bearer
+authentication and same-origin write checks remain mandatory. Real browser
+loading, login, live parent/child traces and expired-session recovery still need
+interactive evidence.
+
 | Story | Observable acceptance criteria | Failure and recovery |
 | --- | --- | --- |
 | Inspect a chat attempt | Explicit Inspect trace opens retained activity for exactly that conversation and attempt; hiding leaves chat intact; opening makes no POST/agent call | Missing capture explains that evidence is unavailable; retry is read-only; failed refresh does not relabel an old snapshot as current |
