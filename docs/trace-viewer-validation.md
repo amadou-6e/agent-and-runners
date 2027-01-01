@@ -124,19 +124,19 @@ covers page availability, not all trace-viewer stories or merge acceptance.
 
 The first owner chat failed with FileNotFoundError before model dispatch: its
 253-character activity receipt used a 294-character atomic staging filename on
-Windows with LongPathsEnabled=0. Revision105bb6b shortens the sibling staging
+Windows with LongPathsEnabled=0. Revision `105bb6b` shortens the sibling staging
 basename. A separate, explicitly benign ORBIT_OK diagnostic then reached a
 completed model response, but saving its workspace failed workspace_copy_mismatch
-and cleared the public answer. Revision3c382ae shortens snapshot staging names;
-source8af0203 also applies extended-length Windows paths only inside workspace
+and cleared the public answer. Revision `3c382ae` shortens snapshot staging names;
+source `8af0203` also applies extended-length Windows paths only inside workspace
 hash/copy/owned-cleanup operations. External commands keep normal paths. The
 system registry and security/ownership checks were not changed.
 
-At reviewed revisiona06e914 (source8af0203, documentation-onlya06e914), all22Python
-checks pass, including the actual253-character atomic receipt, transient reader
-lock, actual snapshot at193-character run-root depth, nested output beyond260
+At reviewed revision `a06e914` (source `8af0203`, documentation-only `a06e914`), all 22 Python
+checks pass, including the actual 253-character atomic receipt, transient reader
+lock, actual snapshot at 193-character run-root depth, nested output beyond 260
 characters, replacing an existing deep snapshot, and refusal after protected
-sentinel modification or outside-state cleanup. All500pinned files regenerated
+sentinel modification or outside-state cleanup. All 500 pinned files regenerated
 with original SHA guards. Claude approved the receipt fix, closed its newly
 exposed snapshot P1 and deep-file P2, and found no new P0/P1/P2. Its visual verdict
 remains INCOMPLETE. These are source/filesystem checks, not browser acceptance.
