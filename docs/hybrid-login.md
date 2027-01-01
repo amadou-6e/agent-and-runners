@@ -18,13 +18,13 @@ uses Codex `0.162.0-alpha.17.2` and Claude Code `2.1.358`; other versions need a
 compatibility check. Configure native executables rather than npm `.cmd` wrappers.
 
 Write a private operator config outside Git, for example
-`%LOCALAPPDATA%/AgentAndRunnersHybrid/profiles.json`. This file is trusted executable
+`%LOCALAPPDATA%/AgentAnvilRunnerHybrid/profiles.json`. This file is trusted executable
 configuration: the app never accepts these locations or model IDs from a browser.
 Replace every location and select account-supported models in this example:
 
 ```json
 {
-  "lease_directory": "C:/Users/YOUR_USER/AppData/Local/AgentAndRunnersHybrid/leases",
+  "lease_directory": "C:/Users/YOUR_USER/AppData/Local/AgentAnvilRunnerHybrid/leases",
   "timeout_seconds": 90,
   "profiles": [
     {
@@ -61,8 +61,8 @@ From the repository root, on Windows:
 python -m venv app/.venv
 app/.venv/Scripts/python.exe -m pip install -r app/requirements-hybrid.txt
 app/.venv/Scripts/python.exe -B app/standalone.py `
-  --hybrid-login-config "$env:LOCALAPPDATA/AgentAndRunnersHybrid/profiles.json" `
-  --state "$env:LOCALAPPDATA/AgentAndRunnersHybrid/app-state"
+  --hybrid-login-config "$env:LOCALAPPDATA/AgentAnvilRunnerHybrid/profiles.json" `
+  --state "$env:LOCALAPPDATA/AgentAnvilRunnerHybrid/app-state"
 ```
 
 The launcher's loopback access link opens the normal app. In Orbit, open it in
@@ -130,7 +130,7 @@ Run the backend checks from `app/`:
 
 ```powershell
 .venv/Scripts/python.exe -m unittest discover -v
-$env:HYBRID_LIVE_CONFIG = "$env:LOCALAPPDATA/AgentAndRunnersHybrid/profiles.json"
+$env:HYBRID_LIVE_CONFIG = "$env:LOCALAPPDATA/AgentAnvilRunnerHybrid/profiles.json"
 .venv/Scripts/python.exe -m unittest test_hybrid.HybridLiveTests -v
 ```
 

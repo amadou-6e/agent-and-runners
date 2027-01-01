@@ -16,7 +16,7 @@ const headerAction = "flex h-8 items-center gap-2 rounded-md text-sm text-muted-
 function AppHeader({ fixture }: { fixture: boolean }) {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b bg-background pl-2.5 pr-2">
-      <Link to="/assistant" className={`${headerAction} w-8 justify-center`} aria-label="Agent and Runners home" title="Agent and Runners">
+      <Link to="/assistant" className={`${headerAction} w-8 justify-center`} aria-label="Agent Anvil Runner home" title="Agent Anvil Runner">
         <Workflow size={20} aria-hidden="true" />
       </Link>
       <nav className="flex items-center gap-3" aria-label="App">
@@ -24,7 +24,7 @@ function AppHeader({ fixture }: { fixture: boolean }) {
         <NavLink to="/assistant" className={`${headerAction} px-2`}>
           <MessageSquare size={16} aria-hidden="true" /> Assistant
         </NavLink>
-        <a href="https://github.com/amadou-6e/agent-and-runners" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
+        <a href="https://github.com/amadou-6e/agent-anvil-runner" className={`${headerAction} px-2`} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub repository">
           <Github size={16} aria-hidden="true" />
         </a>
         <span className="h-7 w-px bg-border" aria-hidden="true" />
@@ -47,7 +47,7 @@ function ProviderSettings({ providers, hybrid }: { providers: string[]; hybrid: 
             </Link>
             <h1 id="settings-heading" className="text-2xl font-bold tracking-tight">Settings</h1>
           </div>
-          <p className="pb-2 text-muted-foreground">Manage the general settings for Agent and Runners.</p>
+          <p className="pb-2 text-muted-foreground">Manage the general settings for Agent Anvil Runner.</p>
         </div>
         <div className="mx-6 border-t" />
         <div className="flex flex-1 px-6 pb-6 pt-7">

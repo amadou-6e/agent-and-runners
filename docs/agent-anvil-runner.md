@@ -1,6 +1,6 @@
-# Agent and Runners
+# Agent Anvil Runner
 
-Agent and Runners extracts Laomedo's chat and provider settings into a standalone
+Agent Anvil Runner extracts Laomedo's chat and provider settings into a standalone
 browser app. Codex, Claude Code, and OpenCode share the chat and use their
 existing Docker runners. A Docker-free Codex option uses the same UI with the
 installed CLI on Linux or WSL. See the [app setup](../app/README.md).
@@ -71,12 +71,12 @@ is limited to the verified paths above. Workflow authoring remains in Laomedo.
 The [runner API](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/runner-api.md)
 and [application assistant](https://github.com/amadou-6e/specs/blob/6a4f434fa46ace9ed3306ff8470708c28c583edb/projects/laomedo/subsystems/agent-execution/contract/application-assistant.md)
 are reference contracts for the original Laomedo behavior. This extraction
-does not modify those contracts. [Issue #1](https://github.com/amadou-6e/agent-and-runners/issues/1)
+does not modify those contracts. [Issue #1](https://github.com/amadou-6e/agent-anvil-runner/issues/1)
 tracks the standalone baseline.
 
 ## Source and distribution
 
-The [MIT License](../LICENSE) covers the original Agent and Runners code and
+The [MIT License](../LICENSE) covers the original Agent Anvil Runner code and
 documentation and the Laomedo source selected from the pinned revision. The
 owner of Laomedo confirmed these terms for the selected source. Keep the
 copyright and permission notice when reusing the code.

@@ -181,7 +181,7 @@
         [
           19860,
           19991,
-          "      <div><h1 id=\"provider-heading\">Providers</h1><p className=\"gc-muted\">Manage the provider accounts Agent and Runners can use.</p></div>\n"
+          "      <div><h1 id=\"provider-heading\">Providers</h1><p className=\"gc-muted\">Manage the provider accounts Agent Anvil Runner can use.</p></div>\n"
         ],
         [
           20887,
@@ -211,17 +211,17 @@
         [
           28090,
           29266,
-          "          <p className=\"gc-muted\">{selected.method === \"opencode_go_key\" ? \"Your Go key is saved locally. Account identity and access have not been verified; the selected model checks access when you run it.\" : ready ? \"Agent and Runners uses this account when you select it in chat.\" : needsSignIn ? \"Sign in again to restore access for this account.\" : \"We cannot check this connection right now. Refresh to check again.\"}</p>\n          <div className=\"gc-footer\"><p className=\"gc-muted\">Removing this connection stops Agent and Runners access.</p><div className=\"pc-connection-actions\">{selected.lifecycle === \"connected\" && <Button ignoreTitleCase variant={needsSignIn && selected.method !== \"opencode_go_key\" ? \"default\" : \"outline\"} disabled={controlsBusy} onClick={() => selected.provider === \"opencode\" ? setScreen(\"method\") : void signIn()}>{selected.provider === \"opencode\" ? \"Add another Go key\" : \"Sign in again\"}</Button>}<Button ignoreTitleCase variant=\"outline\" disabled={controlsBusy} onClick={() => selected.lifecycle === \"connected\" ? void prepareDisconnect() : setScreen(\"removing\")}>{selected.lifecycle === \"connected\" ? \"Disconnect\" : \"View cleanup\"}</Button></div></div>\n"
+          "          <p className=\"gc-muted\">{selected.method === \"opencode_go_key\" ? \"Your Go key is saved locally. Account identity and access have not been verified; the selected model checks access when you run it.\" : ready ? \"Agent Anvil Runner uses this account when you select it in chat.\" : needsSignIn ? \"Sign in again to restore access for this account.\" : \"We cannot check this connection right now. Refresh to check again.\"}</p>\n          <div className=\"gc-footer\"><p className=\"gc-muted\">Removing this connection stops Agent Anvil Runner access.</p><div className=\"pc-connection-actions\">{selected.lifecycle === \"connected\" && <Button ignoreTitleCase variant={needsSignIn && selected.method !== \"opencode_go_key\" ? \"default\" : \"outline\"} disabled={controlsBusy} onClick={() => selected.provider === \"opencode\" ? setScreen(\"method\") : void signIn()}>{selected.provider === \"opencode\" ? \"Add another Go key\" : \"Sign in again\"}</Button>}<Button ignoreTitleCase variant=\"outline\" disabled={controlsBusy} onClick={() => selected.lifecycle === \"connected\" ? void prepareDisconnect() : setScreen(\"removing\")}>{selected.lifecycle === \"connected\" ? \"Disconnect\" : \"View cleanup\"}</Button></div></div>\n"
         ],
         [
           29606,
           29747,
-          "          <p className=\"gc-muted\">This removes this connection from Agent and Runners. Your provider account and other connections stay unchanged.</p>\n"
+          "          <p className=\"gc-muted\">This removes this connection from Agent Anvil Runner. Your provider account and other connections stay unchanged.</p>\n"
         ],
         [
           30666,
           30744,
-          "          <p role=\"status\">This connection has been removed from Agent and Runners.</p>\n"
+          "          <p role=\"status\">This connection has been removed from Agent Anvil Runner.</p>\n"
         ],
         [
           33134,

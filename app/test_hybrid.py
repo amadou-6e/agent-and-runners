@@ -274,6 +274,30 @@ class HybridLiveTests(unittest.TestCase):
             saved_conversations = []
             try:
                 for profile in settings.profiles:
+                    before_bindings = request(app, "/api/hybrid", "GET", ["profiles"])[
+                        "connections"
+                    ]
+                    for outcome, expected in (
+                        ("cancel", "cancelled"),
+                        ("fail", "failed"),
+                    ):
+                        decision = request(
+                            app,
+                            "/api/hybrid",
+                            "POST",
+                            ["connect"],
+                            {
+                                "profile_id": profile.id,
+                                "outcome": outcome,
+                            },
+                        )
+                        self.assertEqual(decision["status"], expected)
+                        self.assertEqual(
+                            request(app, "/api/hybrid", "GET", ["profiles"])[
+                                "connections"
+                            ],
+                            before_bindings,
+                        )
                     result = request(
                         app,
                         "/api/hybrid",

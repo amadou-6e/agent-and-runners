@@ -1,5 +1,22 @@
 # Hybrid login verification
 
+## Rename and fresh checks
+
+The repository and app are now named **Agent Anvil Runner** (`agent-anvil-runner`).
+The source preparation step restaged all 500 pinned upstream files successfully
+after updating provider-screen labels. Existing state directories, helper-variable
+names, image tags and session-storage identifiers are preserved for compatibility.
+
+The live HTTP test was rerun for Codex and Claude, including simulated cancel and
+failure for each provider before connecting. Both decisions preserved existing
+bindings. All six real model requests passed again, including post-restart
+follow-ups, and both native credential files remained byte-identical. The 22
+non-live checks passed again. Integrated browser control remains unavailable:
+Orbit returned an empty browser-tool catalog, and the direct browser tool was
+unavailable. The renamed screens have not been visually validated.
+
+## Initial hybrid implementation checks
+
 2027-01-01, Windows, Python 3.12.13, Node 24.24.0. Change tracked by issue #3
 and its draft PR; the PR records the tested commit. Native clients: Codex
 0.162.0-alpha.17.2 and Claude Code 2.1.358. Existing owner-authorized native
